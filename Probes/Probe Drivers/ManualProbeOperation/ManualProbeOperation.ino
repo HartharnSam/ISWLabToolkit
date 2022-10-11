@@ -60,12 +60,13 @@ void loop() {
     // Case R - recording.
 
     if (ch == 'r' || ch == 'R') {
+      Serial.println("Starting to record...");
       newFileNumber++; // increase the number of files by one
-      Serial.println("Recording the data");
       deletedCurrentFile = false; // change deletedCurrentFile switch for the opportunity to delete the recorded file later.
       recording = true; // Change the recording switch
       File newFile = SD.open("/DATA/D" + String(newFileNumber) + ".txt", FILE_WRITE); // Opening file for recording data.
       analogReadResolution(numBits); // Allowing analog inputs to use 12 bits to store analog input, instead of 10 bits default.
+      Serial.println("Recording the data");
 
       while (recording) {
         if (newFile) {
@@ -87,10 +88,12 @@ void loop() {
             newFile.print(readingThree * 3.3 / (ii * pow(2, numBits)), 6); // Average the potentiometer values and save to SD file.
             // Finish off each line ready for next iteration
             newFile.println(","); // Print tab and new line seperator for SD file
+            Serial.println("Recorded");
             readingOne = 0;
             readingTwo = 0;
             readingThree = 0;
             ii = 0;
+            delay(200); // Lets me unpress the button!
           }
 
           ansCh = Serial.read(); // Reading Serial Monitor input
