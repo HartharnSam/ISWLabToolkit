@@ -1,9 +1,9 @@
 function [x, y, dx, dy, nx, ny, x0, y0, xi, yi, X, Y]  = dfi_grid_read(im)
-%DFI_GRID_READ - Reads grid from im (output of dfireadvel) and provides
+%DFI_GRID_READ - Reads grid from im (output of dfiread) and provides
 %data on x and y
 %
 % INPUTS
-% im - image structure output from dfireadvel
+% im - image structure output from dfiread
 %
 % OUTPUTS
 % [x y] - Corner points of x and y grids

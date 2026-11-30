@@ -9,9 +9,9 @@ function [im, x, y] = combine_im(filename)
 %    {'CamA\piv_0001.dfi', 'CamB\piv_0001.dfi'};
 %
 % Outputs:
-%    im - image structure, like that created by dfireadvel
+%    im - image structure, like that created by dfiread
 %
-% Other m-files required: dfireadvel, dfi_grid_read
+% Other m-files required: dfiread, dfi_grid_read
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -32,7 +32,7 @@ cutoff = 8; % Amount to cut off the edges, which appears to be an effect on PIV 
 %% Read in each image
 im = cell(1, length(filename)); grid = im;
 for ii = 1:length(filename)
-    im{ii} = dfireadvel(filename{ii});
+    im{ii} = dfiread(filename{ii});
     grid{ii} = dfi_grid_read(im{ii});
     im{ii}.cdata([1:cutoff end-cutoff:end], :, :) = NaN;
     im{ii}.cdata(:, [1:cutoff end-cutoff:end], :) = NaN;
