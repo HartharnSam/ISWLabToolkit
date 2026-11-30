@@ -1,26 +1,26 @@
-function ax = plot_timeslices_magda(ColumnProperties, c_range, labelled_columns, ylims)
-%PLOT_LAB_VS_NUMERICS - Plots panelled figure showing lab vs numerics at a chosen
-%number of comparable times.
+function ax_handles = plot_timeslices(ColumnProperties, c_range, labelled_columns, ylims)
+%PLOT_TIMESLICES - Plots panelled figure showing lab and/or numerics at chosen
+%times for comparisons/time evolutions.
 %
-% Syntax:  plot_LabVsNumerics(ColumnProperties,output_fnm,input3)
+% Syntax:  plot_timeslices(ColumnProperties,c_range,labelled_columns,
+% ylims)
 %
 % Inputs:
 %    ColumnProperties - MATLAB Structure containing all the variables
-%    needed, for each column. See fission_plotter.m for example of setup
-%    outputFilename - Name of file where figure saved to
-%    y1 - Y axis limits
+%    needed, for each column. See README and example scripts for setup
 %    c_range - Limits of the c axis
-%    isFinal - If final true (default false), formats plot properly and saves image output
 %    labelled_columns - Numbers of columns to have a colourbar associated
 %                       with them
+%    ylims - Y axis limits
 %
 % Outputs:
+%   ax - handles for axes created in ax{jj}(ii) format where jj is number
+%   of columns, ii number of times.
+% Other m-files required: cmocean, colormap_richardson, figure_print_format,
+% spinsgrid2d, spins_params, subplot_labels,
+% find_contour, spins_reader_new,  dfiread
 %
-% Other m-files required: newbluewhitered, cmocean, betterplots,
-% figure_defaults, spinsgrid2d, spins_params, subaxis, subplot_labels,
-% find_contour, spins_reader_new, rho_converter, dfireadvel, plotPIV
-%
-% Subfunctions: plot_model, plot_lab
+% Subfunctions:
 % MAT-files required: none
 %
 % See also:
@@ -45,65 +45,224 @@ if nargin < 2
     c_range = 6*[-1 1];
     labelled_columns = n_columns;
 end
-if ~isfield(ColumnProperties, 'clrmap')
-    clrmap = 'newbluewhitered'; % Colormap for the background image
-else
-    clrmap = ColumnProperties.clrmap;
-end
-contour_clrmap = brighten(cmocean("grey", 6), -.5); % Colours of the contour lines
-fig = gcf;
-tlayout = tiledlayout(n_times, n_columns,'TileSpacing','compact', ...
-    'Padding','compact'); %, 'TileIndexing', 'columnmajor');
-betterplots(fig);
-%% Load in data
 
-orig_dir = cd; % Save initial folder
+tlo = tiledlayout(1, n_columns,'TileSpacing','compact', ...
+    'Padding','compact');
+figure_print_format(gcf);
+
+orig_dir = pwd;
+
+% Settings for each field option
+Fields = ["rho", "rho_prime", "u", "v", "w", "vorty",  "image", "ri", "diss", "KE"];
+clabel_defs = ["$\rho$ (kg m$^{-3}$)", "$\rho'$ (kg m$^{-3}$)", "$u$ (m s$^{-1}$)", "$v$ (m s$^{-1}$)", "$w$ (m s$^{-1}$)", "$\omega$ (s$^{-1}$)", "", "Ri", "log$_{10}(\epsilon$ (m$^2$s$^{-3}$))", "KE density (kgm$^{-1}$s$^{-2}$)"];
+clab_dict = dictionary(Fields, clabel_defs);
+cmaps = {@() cmocean('dense'), @() cmocean('dense'), @() cmocean('delta', 'pivot', 0), @() cmocean('delta', 'pivot', 0), @() cmocean('tarn', 'pivot', 0), @() cmocean('balance', 'pivot', 0), @() singlecycle, @() colormap_richardson, @() cmocean('amp'), @() cmocean('amp')};
+cmap_dict = dictionary(Fields, cmaps);
+
+% Set up holding object for graphics objects
+tlo_1 = gobjects(1, length(ColumnProperties));
 for jj = 1:n_columns
-    s{jj} = gobjects(1, length(ColumnProperties{jj}.Times));
+    ax_handles{jj} = gobjects(1, length(ColumnProperties{jj}.Times));
+    tlo_1(jj) = tiledlayout(tlo, n_times, 1,'TileSpacing','tight', ...
+        'Padding','tight');
+    tlo_1(jj).Layout.Tile = jj;
+
     for ii = 1:length(ColumnProperties{jj}.Times)
-        plot_num = ((n_columns)*(ii-1))+(jj);
-        s{jj}(ii) = nexttile(plot_num);
+        ax_handles{jj}(ii) = nexttile(tlo_1(jj));
     end
 end
+
 for jj = 1:n_columns
+    cd(ColumnProperties{jj}.DirectoryName);
+    %% Load in grids
+    switch extractBefore(lower(ColumnProperties{jj}.Type), 4) %% Get grids for either model or lab
+        case 'mod'
+            % Load grids and params here
+            % Identify which field to plot
 
-    if strcmpi(ColumnProperties{jj}.Type, 'Model')
-        cd(ColumnProperties{jj}.DirectoryName);
+            var = ColumnProperties{jj}.Field;
+            [x, z] = spinsgrid2d;
+            params = spins_params;
 
-        s{jj} = plot_model(ColumnProperties{jj}, jj, clrmap, c_range, contour_clrmap, labelled_columns, s{jj}, ylims);
-    elseif strcmpi(ColumnProperties{jj}.Type, 'Lab')
-        plot_lab(ColumnProperties{jj}, jj, clrmap, c_range, n_columns);
-    else
+        case 'lab'
+            % First read in filenames for each camera, and get the grids
+            % set up
+            if isfield(ColumnProperties, 'Field') && strcmpi(ColumnProperties.Field, 'image')
+                fname_base = "output_"+wildcrd+".dfi";
+            else
+                fname_base = "piv_"+wildcrd+".dfi";
+            end
 
-        warning('Type must be Model or Lab');
+            if length(ColumnProperties.DirectoryName) == 1 %TODO Thissssss
+                fname = fullfile(ColumnProperties.DirectoryName, fname_base);
+                fnm_ii = strrep(fname, wildcrd, sprintf('%04d',0)); % Fix this 04d thing to match wildcard length 
+                im = dfiread(fnm_ii); % read .dfi file
+                [x, z]  = dfi_grid_read(im);
+            else
+                [x, z] = get_combined_grid(dirs, fname_base, wildcrd);
+            end              
+
+            if strcmpi(ColumnProperties{jj}.Field, 'image'); field_ii = 1;
+            elseif strcmpi(ColumnProperties{jj}.Field, 'vorty'); field_ii = 3;
+            elseif strcmpi(ColumnProperties{jj}.Field, 'u'); field_ii = 1;
+            elseif strcmpi(ColumnProperties{jj}.Field, 'w'); field_ii = 2;
+            else error("Unrecognised data type/Field for lab data");
+            end
     end
-    drawnow;
+
+    %% Load and plot data for each timestep
+    for ii=1:n_times
+        switch lower(ColumnProperties{jj}.Type)
+            case 'model'
+                data = get_spins_data(var, ColumnProperties{jj}.Times(ii));
+                % TODO: Consider efficiency of including xinds and z inds here
+                if isfield(ColumnProperties{jj}, "FGType")
+                    if strcmpi(ColumnProperties{jj}.FGType, "quiver")
+                        error("This needs efficiency fixes before being usable, be careful of memory")
+                        data_FG = get_spins_data("u", ColumnProperties{jj}.Times(ii))+ (1i*get_spins_data("w", ColumnProperties{jj}.Times(ii)));
+                    else
+                        data_FG = get_spins_data(ColumnProperties{jj}.FGType, ColumnProperties{jj}.Times(ii));
+                    end
+                end
+
+            case 'model_diff'
+                data = get_spins_data(var, ColumnProperties{jj}.Times(ii));
+                % TODO: Consider efficiency of including xinds and z inds here
+                prevDir = pwd;
+                cd(orig_dir)
+                cd(ColumnProperties{jj}.ReferenceDirectory)
+                ref_data = get_spins_data(var, ColumnProperties{jj}.RefTimes(ii));
+                cd(prevDir);
+                data = data-ref_data;
+
+                if isfield(ColumnProperties{jj}, "FGType")
+                    if strcmpi(ColumnProperties{jj}.FGType, "quiver")
+                        error("This needs efficiency fixes before being usable, be careful of memory")
+                        data_FG = get_spins_data("u", ColumnProperties{jj}.Times(ii))+ (1i*get_spins_data("w", ColumnProperties{jj}.Times(ii)));
+                    else
+                        data_FG = get_spins_data(ColumnProperties{jj}.FGType, ColumnProperties{jj}.Times(ii));
+                    end
+                end
+
+            case 'lab'
+                if length(ColumnProperties.DirectoryName) == 1 %TODO Thissssss
+                    fnm_ii = strrep(fname, wildcrd, sprintf('%04d',ColumnProperties{jj}.Times(ii)));
+                    im = dfiread(fnm_ii); % read .dfi file
+                    data = im.cdata(:, :, field_ii);
+
+                else
+                    data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcrd, X, Z, ColumnProperties{jj}.Times(ii))
+                end
+
+                %TODO: Consider adding KE etc functionality
+
+                if isfield(ColumnProperties{jj}, "FGType")
+                    if strcmpi(ColumnProperties{jj}.FGType, "quiver")
+                        fnm_ii = strrep(fname{kk}, '####', sprintf('%04d',ColumnProperties{jj}.Times(ii)));
+                        im = dfiread(fnm_ii); % read .dfi file
+                        data_FG = im.cdata(:, :, 1)+(1i.*im.cdata(:, :, 2));
+                    else
+                        data_FG = im.cdata(:, :, 3); % NOTE limited functionality here
+                    end
+                end
+
+            otherwise
+                error('DATA TYPE NOT KNOWN');
+        end
+
+        %PLOTTING BITS HERE
+        pcolor(ax_handles{jj}(ii), x, z, data); shading(ax_handles{jj}(ii),'flat')
+        axes(ax_handles{jj}(ii));
+
+        clim(ax_handles{jj}(ii), c_range);
+        try
+            clrmap = cmap_dict(ColumnProperties{jj}.Field); 
+            clrmap = clrmap{1};
+        catch
+            clrmap = @() cmocean('amp');
+            clab_dict(ColumnProperties{jj}.Field) = ColumnProperties{jj}.FieldLabel;
+        end
+
+        colormap(ax_handles{jj}(ii), clrmap());
+
+        if isfield(ColumnProperties{jj}, "FGType")
+            hold(ax_handles{jj}(ii), 'on');
+            if strcmpi(ColumnProperties{jj}.FGType, "quiver")
+                quiver(ax_handles{jj}(ii), x, z, real(data_FG), imag(data_FG));
+                % TODO: make the quiver actually functional, add quiver
+                % reference size
+                q_scale = 1; dn = 8;
+                u = data_FG(1:dn:size(x, 1), 1:dn:size(z, 1));
+
+                vekLeg('southwest', q_scale, .1, 'k');
+
+                vekplot2(x(1:dn:size(x, 1)), z(1:dn:size(z,1)), real(u), imag(u), q_scale, 'k')
+
+            else
+                % Plot the rho_diff contours
+                for nn = 1:length(ColumnProperties{jj}.contourlevels)
+                    [cont_x, cont_y] = find_contour(x, z, data_FG, ColumnProperties{jj}.contourlevels(nn));
+                    if ~isempty(cont_x)
+                        plot(ax_handles{jj}(ii), cont_x, cont_y, '-', 'Color', [.4 .4 .4], 'LineWidth', .5);
+                    end
+                end
+
+            end
+        end
+
+        %% Do formatting for each axis
+        %daspect(ax_handles{jj}(ii), [1 100 1]); % Optional set daspect
+        %here
+        if ii == n_times
+            xlabel(ax_handles{jj}(ii), '$x$ (m)');
+        else
+            xticklabels(ax_handles{jj}(ii), []);
+        end
+        xlim(ax_handles{jj}(ii), ColumnProperties{jj}.xlimits);
+        if isempty(ylims)
+            ylim(ax_handles{jj}(ii), 'tight');
+        else
+            ylim(ax_handles{jj}(ii), ylims);
+        end
+
+        if jj ~= 1
+            yticklabels(ax_handles{jj}(ii), []);
+        end
+        box(ax_handles{jj}(ii), 'off');
+
+        % Add Time stamp (needs proper implementation)
+        %text(xlimits(1)*.1 + xlimits(2)*.9, -0.25, ['t = ', num2str(actual_times(actual_otpt_nums == ii)),' s'], 'FontSize', 14); % Writes the time of each plot
+        ntitle(subplot_labels(n_times.*(jj-1) +ii  , 2), 'location', 'southeast');
+
+    end
+
+    if any(jj == labelled_columns) % Development note, it would improve ntitle placement for this to be done before ntitle
+        c = colorbar(ax_handles{jj}(ii)); 
+        cbar_label = clab_dict(ColumnProperties{jj}.Field);
+        if strcmpi(ColumnProperties{jj}.Type, 'model_diff')
+            cbar_label = "$\Delta$"+cbar_label;
+            cbar_label = replace(cbar_label, "$$", "");
+        end
+        ylabel(c, cbar_label);
+        c.Layout.Tile = 'north';
+    end
+
+    if jj == 1
+        ylabel(tlo, '$z$ (m)')
+    end
     cd(orig_dir);
+
 end
-ax = s;
-cd(orig_dir);
 
+figure_print_format(gcf);
+end
 
-function s = plot_model(ColumnProperties, column_number, ~, c_range, contour_clrmap, labelled_columns, s, ylims)
-%% Load in model key parameters
-[x, z] = spinsgrid2d; % Load SPINS grid
-params = spins_params;
-rho_0 = params.rho_0;
-delta_rho = params.delta_rho;
-x0 = params.Lx;
-rho_top=params.rho_0-0.5*(params.rho_0*params.delta_rho); %Defines density in top and bottom layers user rho_0 (average density) and delta_rho (% change)
-rho_bot=2*params.rho_0-rho_top;
+% TODO: Set up  some kind of vertical (but not horizontal) padding to match
+% columns when z labels removed
 
-%% Crop x and z grids
-xlimits = ColumnProperties.x1;
-xinds = find(x(:, 1)>xlimits(1) & x(:, 1)<xlimits(2));
-x = x(xinds, :);
-z_midline = z(params.Nx/2,:); % Take a profile at the mid-tank before cropping
-z = z(xinds, :);
+%{
 
 %% Pre-allocate the axes array
-n_times = length(ColumnProperties.Times);
-%s = gobjects(n_times, 1);
 % Sort out timings
 [actual_times, actual_otpt_nums] = get_output_times(false);
 actual_times = round(actual_times,1);
@@ -116,560 +275,19 @@ iis = times;
 
 %% Start plotting
 for i=1:n_times
-    ii = iis(i);
-    %% Set up Axis
-    axes(s(i));
-
-    %axes(s(i));
-    %% Identify which field to plot
-    if length(ColumnProperties.Field)>1
-        Field = ColumnProperties.Field{i};
-    else
-        Field = ColumnProperties.Field{1};
-    end
-    %% Plot
-    switch lower(Field)
-        case 'rho' % Plot density field
-            rho = spins_reader_new('rho',ii, xinds, []); %read in density
-            rho = rho_converter_magda(rho); % convert to real densities
-            params = spins_params;
-            pcolor(s(i), x, z, rho-params.rho_0),shading(s(i),'flat') %this was for rho prime
-            %caxis(s(i), [params.rho_0 params.rho_0.*(1+params.delta_rho)]-params.rho_0); %this is for rho prime
-            clim(s(i), [params.rho_0 params.rho_0.*(1+params.delta_rho)]-params.rho_0+rho_top); % this is for rho
-            %colormap(s(i), cmocean('dense'))
-            colormap(s(i), cmocean('balance'))
-            if any(column_number == labelled_columns) && i == 1
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-                %ylabel(c, "$\rho' (kg m^{-3})$") % rho prime
-                ylabel(c, "$\rho (kg m^{-3})$") % rho
-            end
-
-        case 'u' % plot u field
-            u = spins_reader_new('u', ii, xinds, []); % Read in data
-
-            pcolor(s(i), x, z, u), shading(s(i),'flat'); % Plot data
-            %c_range = [-1 1].*6;
-            clim(s(i), c_range); % Sort color range
-            colormap(s(i), cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i  == 1
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-                ylabel(c, '$u (ms^{-1})$')
-                set(c, 'YTick', [min(c_range) 0 max(c_range)]);
-            end
-
-        case 'vorty' % plot vorticity field
-            vorty = spins_reader_new('vorty', ii, xinds, []); % Read in data
-
-            pcolor(s(i), x, z, vorty), shading(s(i),'flat'); % Plot data
-            %c_range = [-1 1].*6;
-            clim(s(i), c_range); % Sort color range
-            colormap(s(i), cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i  == 1
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-                ylabel(c, '$\omega (s^{-1})$')
-                set(c, 'YTick', [min(c_range) 0 max(c_range)]);
-            end
-        case 'ke' % plot kinetic energy density field
-            u = spins_reader_new('u', ii, xinds, []); % Read in data
-            w = spins_reader_new('w', ii, xinds, []); % Read in data
-            rho0 = params.rho_0;
-            ke = 0.5 * rho0 .* (u.^2 + w.^2);
-
-
-            pcolor(s(i), x, z, ke), shading(s(i),'flat'); % Plot data
-            %c_range = [-1 1].*6;
-            clim(s(i), c_range); % Sort color range
-            colormap(s(i), cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i  == 1
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-                ylabel(c, 'KE density $(kgm^{-1}s^{-2})$') %Update units and name
-                set(c, 'YTick', [min(c_range) max(c_range)]);
-            end
-        case 'rhodiff' %plot difference in density field between base case and collision
-            currentDir = pwd;
-            rho = spins_reader_new('rho',ii,xinds,[]);
-            rho = rho_converter_magda(rho);
-            %        cd(ColumnProperties.ReferenceDirectory1)
-            % rho_ref1 = spins_reader_new('rho',ii,xinds,[]);
-            % rho_ref1 = rho_converter_magda(rho_ref1);
-            % cd(currentDir)
-            % cd(ColumnProperties.ReferenceDirectory2)
-            % rho_ref2 = spins_reader_new('rho',ii,xinds,[]);
-            % rho_ref2 = rho_converter_magda(rho_ref2);
-            % cd(currentDir)
-            % % Difference field
-            % rho_diff = rho-(rho_ref2+rho_ref1);
-            cd(ColumnProperties.ReferenceDirectory)
-            rho_ref = spins_reader_new('rho',ii,xinds,[]);
-            rho_ref = rho_converter_magda(rho_ref);
-            cd(currentDir)
-            % Difference field
-            rho_diff = rho-rho_ref;
-            pcolor(s(i),x,z,rho_diff)
-            shading(s(i),'flat')
-
-            % Symmetric colour limits
-            %caxis(s(i),[-2050 -2000])
-            clim(s(i),[-2 2])
-            colormap(s(i),cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i == 1
-                c = colorbar(s(i));
-                ylabel(c,'$\Delta \rho (kg m^{-3})$')
-                set(c,'YTick',[-2 0 2])
-            end
-
-        case 'vortydiff' %plot difference in vorticity field between base case and collision
-            currentDir = pwd;
-            vorty = spins_reader_new('vorty',ii,xinds,[]);
-            cd(ColumnProperties.ReferenceDirectory)
-            vorty_ref = spins_reader_new('vorty',ii,xinds,[]);
-            cd(currentDir)
-
-            % Difference field
-            vorty_diff = vorty - vorty_ref;
-
-            pcolor(s(i),x,z,vorty_diff)
-            shading(s(i),'flat')
-
-            % Symmetric colour limits
-            clim(s(i),[-2 2])
-
-            colormap(s(i),cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i == 1
-                c = colorbar(s(i));
-                ylabel(c,'$\omega (s^{-1})$')
-                set(c,'YTick',[-2 0 2])
-            end
-
-        case 'udiff' %plot difference in velocity field between base case and collision
-            currentDir = pwd;
-            u = spins_reader_new('u',ii,xinds,[]);
-            cd(ColumnProperties.ReferenceDirectory)
-            u_ref = spins_reader_new('u',ii,xinds,[]);
-            cd(currentDir)
-
-            % Difference field
-            u_diff = u - u_ref;
-
-            pcolor(s(i),x,z,u_diff)
-            shading(s(i),'flat')
-
-            % Symmetric colour limits
-            %clim(s(i),[-0.2 0.2])
-
-            colormap(s(i),cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i == 1
-                c = colorbar(s(i));
-                ylabel(c,'$\Delta u$ (ms^{-1})')
-                set(c,'YTick',[-2 0 2])
-            end
-
-        case 'kediff' %plot difference in ke density field between base case and collision
-            currentDir = pwd;
-            u = spins_reader_new('u',ii,xinds,[]);
-            w = spins_reader_new('w',ii,xinds,[]);
-            rho0 = params.rho_0;
-            ke = 0.5 * rho0 .* (u.^2 + w.^2);
-            cd(ColumnProperties.ReferenceDirectory)
-            u_ref = spins_reader_new('u',ii,xinds,[]);
-            w_ref = spins_reader_new('w',ii,xinds,[]);
-            ke_ref = 0.5 * rho0 .* (u_ref.^2 + w_ref.^2);
-
-            cd(currentDir)
-
-            % Difference field
-
-            u_diff = u - u_ref;
-            w_diff = w - w_ref;
-
-            ke_diff = 0.5*rho0.*(u_diff.^2 + w_diff.^2);
-            %ke_diff = ke - ke_ref; Problem with this is it can return -ve
-            %values
-
-
-            pcolor(s(i),x,z,ke_diff)
-            shading(s(i),'flat')
-
-            % Symmetric colour limits
-            %clim(s(i),[0 0.1])
-            clim(s(i), c_range); % Sort color range
-            colormap(s(i),cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i == 1
-                c = colorbar(s(i));
-                ylabel(c,'$\Delta E_k$ (J m$^{-3}$)','Interpreter','latex')
-                set(c,'YTick',[0 0.1])
-            end
-        case 'vortyrho' % Plot Vorticity (background) with isopycnals
-            vorty = spins_reader_new('vorty', ii, xinds, []); % Read in vorticity
-            rho = spins_reader_new('rho',ii, xinds, []); %read in density
-            rho = rho_converter_magda(rho); % convert to real densities
-            pcolor(s(i), x, z, vorty), shading(s(i),'flat'); % Plot background
-            clim(s(i), c_range);
-            colormap(s(i), cmocean('balance'))
-
-            hold(s(i), 'on')
-            %% Add Contour on top
-            strat = spins_reader_new('rho', 0, params.Nx/2, 1, []); % Read a single vertical profile
-            % Calculate the contour positions
-            isopyc_loc = params.pyc_loc + linspace(-params.delta_x, params.delta_x, 4); %pyc_loc is centre of pyc, delta_x is half width of pyc, so we're plotting contours over pycn region
-            contval = rho_converter_magda(interp1(z_midline, strat, isopyc_loc)); % This works out density value for isopcy_locations
-
-            % Plot the contour
-            for nn = 1:length(contval)
-                [cont_x, cont_y] = find_contour(x, z, rho, contval(nn));
-                if ~isempty(cont_x)
-                    %plot(cont_x, cont_y, '-', 'Color', contour_clrmap(nn,:), 'LineWidth', .5);%);
-                    plot(s(i), cont_x, cont_y, '-', 'Color', [.4 .4 .4], 'LineWidth', .5);
-                end
-            end
-            % Sort the colourbar if needed
-            if any(column_number == labelled_columns) && i == 1
-                %originalSize = get(s(i), 'Position');
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-                ylabel(c, '$\omega (s^{-1})$')
-                %set(s(i), 'Position', originalSize);
-                set(c, 'YTick', [min(c_range) 0 max(c_range)]);
-            end
-
-
-        case 'vortyrhodiff' %plot difference in vorticity and density field between base case and collision
-            currentDir = pwd;
-            vorty = spins_reader_new('vorty',ii,xinds,[]);
-            rho = spins_reader_new('rho',ii,xinds,[]);
-            rho = rho_converter_magda(rho);
-            cd(ColumnProperties.ReferenceDirectory)
-            vorty_ref = spins_reader_new('vorty',ii,xinds,[]);
-            %rho_ref = spins_reader_new('rho',ii,xinds,[]);
-            %rho_ref = rho_converter_magda(rho_ref);
-            cd(currentDir)
-
-            % Difference field
-            vorty_diff = vorty - vorty_ref;
-            %rho_diff = rho-rho_ref;
-
-            pcolor(s(i), x, z, vorty_diff), shading(s(i),'flat'); % Plot background as vorty diff
-            clim(s(i), c_range);
-            colormap(s(i), cmocean('balance'))
-
-            hold(s(i), 'on')
-            %% Add Contour on top
-            strat = spins_reader_new('rho', 0, params.Nx/2, 1, []); % Read a single vertical profile
-            % Calculate the contour positions
-            isopyc_loc = params.pyc_loc + linspace(-params.delta_x, params.delta_x, 4); %pyc_loc is centre of pyc, delta_x is half width of pyc, so we're plotting contours over pycn region
-            contval = rho_converter_magda(interp1(z_midline, strat, isopyc_loc)); % This works out density value for isopcy_locations
-
-            % Plot the rho_diff contours
-            for nn = 1:length(contval)
-                [cont_x, cont_y] = find_contour(x, z, rho, contval(nn));
-                if ~isempty(cont_x)
-                    plot(s(i), cont_x, cont_y, '-', 'Color', [.4 .4 .4], 'LineWidth', .5);
-                end
-            end
-
-            % Symmetric colour limits
-            clim(s(i),[-2 2])
-
-            colormap(s(i),cmocean('balance'))
-
-            if any(column_number == labelled_columns) && i == 1
-                c = colorbar(s(i));
-                ylabel(c,'$\omega (s^{-1})$')
-                set(c,'YTick',[-2 0 2])
-            end
-        case 'urho'
-            u = spins_reader_new('u', ii, xinds, []); % Read in vorticity
-            rho = spins_reader_new('rho',ii, xinds, []); %read in density
-            rho = rho_converter_magda(rho); % convert to real densities
-            pcolor(s(i), x, z, u), shading(s(i),'flat'); % Plot background
-            clim(s(i), c_range);
-            newbluewhitered(255, 0, s(i));
-
-            hold(s(i), 'on');
-            %% Add Contour on top
-            strat = spins_reader_new('rho', 0, params.Nx/2, 1, []); % Read a single vertical profile
-            % Calculate the contour positions
-            if params.delta_x < 0.01
-                isopyc_loc = params.pyc_loc + (params.delta_x .* [-1.5 -.5 0 .5 1.5]);
-                contour_clrmap = [contour_clrmap; flip(contour_clrmap)];
-                contour_clrmap = contour_clrmap([4 5 6 7 8 9], :);
-            elseif params.delta_x < .07
-                isopyc_loc = params.pyc_loc - params.delta_x + (0.015:0.0125:.075);
-
-            else
-                isopyc_loc = params.pyc_loc + linspace(-params.delta_x/2, params.delta_x/2, 5);
-                contour_clrmap = [flip(contour_clrmap); (contour_clrmap)];
-                contour_clrmap = contour_clrmap([4 5 6 7 8 9], :);
-
-            end
-            contval = rho_converter_magda(interp1(z_midline, strat, isopyc_loc));
-            contval = contval(~isnan(contval));
-            % Plot the contour
-            for nn = 1:length(contval)
-                [cont_x, cont_y] = find_contour(x, z, rho, contval(nn));
-                if ~isempty(cont_x)
-                    %plot(cont_x, cont_y, '-', 'Color', contour_clrmap(nn,:), 'LineWidth', .5);%);
-                    plot(s(i), cont_x, cont_y, '-', 'Color', [.4 .4 .4], 'LineWidth', .5);%);
-                end
-            end
-            % Sort the colourbar if needed
-            if any(column_number == labelled_columns) && i == 1
-                %originalSize = get(s(i), 'Position');
-                c = colorbar(s(i));
-                ylabel(c, 'u (ms$^{-1})$')
-                %c.Location = 'northoutside';
-
-                %set(s(i), 'Position', originalSize);
-                set(c, 'YTick', [min(c_range) 0 max(c_range)]);
-            end
-        case 'ri' % Plot richardson number
-            % Read in Ri
-            try
-                rho_z = spins_reader_new('rho_z',ii, xinds, [])';
-                u_z   = spins_reader_new('u_z',ii, xinds, [])';
-
-                g = params.g;
-                if params.delta_rho < 1
-                    rho_0 = 1;
-                else
-                    rho_0 = params.rho_0;
-                end
-                % calculate Ri
-                N_sq  = -g/rho_0*rho_z;
-                data = (N_sq./u_z.^2)';
-            catch
-
-                data = SPINS_derivs('ri', ii, true);
-                data = data(xinds, :);
-            end
-            axes(s(i));
-            ogdata = data;
-            data = data.*NaN;
-            data(ogdata>=0.25) = 2.5;
-            data(ogdata< 0.25 & ogdata>0) = 1.5;
-            data(ogdata<=0) = 0.5;
-            contourf(s(i), x, z, data, [1 2]);
-            shading flat;
-            clim(s(i), [0 3]);
-            c = colorbar(s(i));
-            %s(i).ColorBar = c;
-            colormap(s(i), cmocean('-dense', 3));
-            if any(column_number == labelled_columns) && i == 1
-                stops = linspace(0,3, 3+3+1);
-                c.YTick = stops(2:2:end-1);
-                %c.Location = 'northoutside';
-                c.TickLabels = {'$<0$', '$0-0.25$', '$>0.25$'};
-                set(c, 'FontSize', 8);
-                ylabel(c, '$Ri$');
-            end
-
-
-        case 'diss'
-            try
-                diss = spins_reader_new('diss', ii, xinds, []);
-            catch
-                diss = spins_derivs('diss', ii, true);
-                diss = diss(xinds, :);
-            end
-            pcolor(s(i), x,z,log10(diss)),shading(s(i),'flat')
-            colormap(s(i), cmocean('amp'));
-            clim(s(i), [-7 -1]); % Sort color range
-            if any(column_number == labelled_columns) && i == 1
-                %originalSize = get(s(i), 'Position');
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-
-                ylabel(c, '$log_{10}(\epsilon (m^2s^{-3}))$')
-                %set(s(i), 'Position', originalSize);
-            end
-        case 'fr'
-            if exist('KdV.mat', 'file') == 0 %
-                calc_kdv_depthchange;
-                error('re-run script')
-            end
-            load KdV.mat KdV
-            % Calculate Fr = U/c_lw
-            u = spins_reader_new('u',ii, xinds, []);
-            data = u/KdV.c_0;
-            axis(s(i));
-            % remove data that is too large
-            if max(data(:)) > 2
-                data(data>2) = 2;
-                warning(['Fr>2 has been set to 2.',...
-                    'This enables contour and contourf to make meaningful plots.'])
-            end
-            %TODO _ Fix this and the colorbar
-            % Plot data
-            pcolor(s(i), x, z, data); shading(s(i), 'flat');
-            hold(s(i), 'on');
-            contour(s(i), x, z, data, [-.25 0 1 2], 'LineColor', 'none');
-            clim(s(i), [-2 2]);
-            colormap(s(i), cmocean('delta'));
-
-            if any(column_number == labelled_columns) && i == 1
-                %originalSize = get(s(i), 'Position');
-                c = colorbar(s(i));
-                %c.Location = 'northoutside';
-                set(c, 'FontSize', 8);
-                % c.TickLabels = {'$<0$', '$0-1$', '$>1$'};
-                ylabel(c, '$Fr$');
-                %set(s(i), 'Position', originalSize);
-            end
-
-    end
-    c.Layout.Tile = 'north';
-
-    if ~(strcmpi(Field, 'Ri') || strcmpi(Field, 'rho') || strcmpi(Field, 'diss') || strcmpi(Field, 'Fr'))
-        %eval(['colormap(s(i),' clrmap, ');']);
-        %caxis(s(i), c_range);
-    end
-    %% Sort out axes
-    % Y Axis & Colorbar
-    if column_number ~= 1
-        yticklabels(s(i), []);
-    else
-        ylabel(s(i).Parent, '$z (m)$');
-    end
-
-    % X Axis
-    if i == n_times
-        xlabel(s(i).Parent,'$x (m)$')
-    else
-        xticklabels(s(i), []);
-    end
-    xlim(s(i), xlimits);
-    if isempty(ylims)
-        ylim(s(i), 'tight')
-    else
-        ylim(s(i), ylims);
-    end
-    ntitle(subplot_labels(n_times.*(column_number-1) +i  , 2), 'location', 'southeast');
-    s(i).TitleHorizontalAlignment = 'left';
-
-    %daspect(s(i), [1 100 1]);
-    %tick_chooser('XTick', s(i));
-    set(s(i), 'XDir', 'normal');
     %% Draw on slope, and outside
     hold(s(i), 'on')
     plot(s(i), x(:, 1), z(:, 1), 'k-','LineWidth', 1 );
     plot(s(i), x(:, end), z(:, end), 'k-', 'LineWidth', 1);
     drawnow
 
-    hold(s(i), 'off')
-    box(s(i), 'off')
-    set(s(i), 'TickDir', 'in');
 
-    %% Add Time stamp
-    %text(xlimits(1)*.1 + xlimits(2)*.9, -0.25, ['t = ', num2str(actual_times(actual_otpt_nums == ii)),' s'], 'FontSize', 14); % Writes the time of each plot
-
-end
-function plot_lab(col_inputs, column_number, clrmap, c_range, n_columns)
-if isfield(col_inputs, 'c_range')
-    c_range = col_inputs.c_range;
-end
-x1 = col_inputs.x1;
-y1 = col_inputs.y1;
-%% Sort out grids and times for lab piv
-fig = gcf;
-fnm_placeholder = "####";
-lab_fname = cell(length(col_inputs.DirectoryName), 1);
-
-%Read in for each camera section of total frame
-x_lab = nan(length(col_inputs.DirectoryName), 2); y_lab = x_lab;
-figure(fig);
-
-%% Plot
-for i=1:length(col_inputs.Times)
-    if ~isnan(col_inputs.Times(i))
-        s(i, column_number) = subaxis(length(col_inputs.Times),n_columns, column_number, i, 'SpacingHoriz', .1, 'MarginRight', .13);
-        title(subplot_labels(length(col_inputs.Times).*(column_number-1) +i  , 2));
-        s(i, column_number).TitleHorizontalAlignment = 'left';
-        for j = 1:length(col_inputs.DirectoryName)
-            if i == 1
-                if isfield(col_inputs, 'Field') && strcmpi(col_inputs.Field, 'image')
-                    lab_fname{j} = fullfile(col_inputs.DirectoryName{j}, 'output_####.dfi');
-                    clrmap = 'singlecycle';
-                else
-                    lab_fname{j} = fullfile(col_inputs.DirectoryName{j}, 'piv_####.dfi');
-                end
-                ArgsIn = struct('colormap', clrmap, 'c_range', c_range, 'q_scale', .2,...
-                    'Resolution', 12, 'Parameter', 1, 'SlopeLims', x1, 'Slope', y1);
-                framenumbers(j, :) = round((col_inputs.Times.*col_inputs.FrameRate)-col_inputs.LabTimeOffset(j));
-            end
-
-            ii = framenumbers(j, i);
-            lab_fnm_in = strrep(lab_fname{j}, fnm_placeholder, sprintf('%04d',ii));
-            im = dfireadvel(lab_fnm_in); % read .dfi file
-            if i == 1
-
-                [Grids.x, Grids.y, Grids.dx, Grids.dy, Grids.nx, Grids.ny, Grids.x0, Grids.y0, Grids.xi, Grids.yi] = dfi_grid_read(im);
-                x_lab(j, :) = Grids.x; y_lab(j, :) = Grids.y-.3; %x2 = Grids.x2; y2 = Grids.y2;
-                xlimits = [min(x_lab, [], 'all') max(x_lab, [], 'all')];
-                ylimits = [min(y_lab, [], 'all') max(y_lab, [], 'all')];
-            end
-            %if isfield(col_inputs, 'Field') && strcmpi(col_inputs.Field, 'image')
-            %    imagesc(x_lab(j, :), y_lab(j, :), im.cdata(:, :, 1), c_range);
-            %else
-            imagesc(x_lab(j, :), y_lab(j, :), im.cdata(:, :, 1), c_range);
-            %end
-            hold on
-
-        end
-
-        eval(['colormap(s(i, column_number), "', clrmap, '");']);
-
-        a=area(x1,y1, -.3);
-        a(1).FaceColor = [1 1 1]; %comment out in old versions of matlab
-        a(1).EdgeColor = 'k';
-        rectangle('position', [xlimits(1), ylimits(1), xlimits(2), ylimits(2)], 'edgecolor', 'k');
-
-        if i == length(find(~isnan(col_inputs.Times)))
-            xlabel('$x (m)$')
-        else
-            xticklabels([]);
-
-        end
-
-        tick_chooser('XTick', s(i, column_number));
-
-        if column_number == n_columns && ~(isfield(col_inputs, 'Field') && strcmpi(col_inputs.Field, 'image'))
-            originalSize = get(s(i, column_number), 'Position');
-            c = colorbar;
-            if ~(isfield(col_inputs, 'Field') && strcmpi(col_inputs.Field, 'image'))
-                set(c, 'YTick', [min(c_range) (min(c_range)+max(c_range))/2 max(c_range)]);
-            else
-                set(c, 'YTick', [min(c_range) max(c_range)]);
-            end
-
-            ylabel(c, '$u (ms^{-1})$')
-            set(s(i, column_number), 'Position', originalSize);
-            yticklabels([]);
-
-        end
-        if column_number == 1
-            ylabel('$z (m)$');
-        end
-        %text((x1(1)*.1 + x1(2)*.9), .3-0.25, ['t = ', num2str(col_inputs.Times(i)), ' s'], 'FontSize', 14); % Writes the time of each plot
-        daspect([1 1 1]);
-
-        ylim([0 .3]-.3);
-        xlim([max(xlimits(1), x1(1)) min(xlimits(2), x1(2))]);
-        box on
-        tick_chooser('XTick', s(i, column_number));
-        set(gca, 'XDir', 'reverse')
-    end
-end
-
-
+a la
+%% TODO: Efficiency Crop x and z grids
+xlimits = ColumnProperties.x1;
+xinds = find(x(:, 1)>xlimits(1) & x(:, 1)<xlimits(2));
+x = x(xinds, :);
+z_midline = z(params.Nx/2,:); % Take a profile at the mid-tank before cropping
+z = z(xinds, :);
+%}
 
