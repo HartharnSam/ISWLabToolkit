@@ -87,12 +87,12 @@ for jj = 1:n_columns
         case 'lab'
             % First read in filenames for each camera, and get the grids
             % set up
-                        
+
             % Set the filename structure if not set in ColumnProperties{jj}
             if isfield(ColumnProperties{jj}, "wildcrd")
                 wildcrd = ColumnProperties{jj}.wildcrd;
             else
-                wildcrd = "###"; 
+                wildcrd = "###";
             end
             sprintf_fmt = strrep('%0#d', '#', string(strlength(wildcrd)));
 
@@ -105,24 +105,27 @@ for jj = 1:n_columns
                     fname_base = "piv_"+wildcrd+".dfi";
                 end
             end
-            % Check how many directories and 
-            if iscell(ColumnProperties{jj}.DirectoryName) 
+            % Check how many directories and
+            if iscell(ColumnProperties{jj}.DirectoryName)
                 n_dirs = numel(ColumnProperties{jj}.DirectoryName);
                 error("Not currently configured for multiple cameras")
                 %              [x, z] = get_combined_grid(dirs, fname_base, wildcrd);
             else
                 n_dirs = 1;
                 fname = fullfile(ColumnProperties{jj}.DirectoryName, fname_base);
-                fnm_ii = strrep(fname, wildcrd, sprintf(sprintf_fmt, first_frame(fname_base, wildcrd))); % Fix this 04d thing to match wildcard length 
+                fnm_ii = strrep(fname, wildcrd, sprintf(sprintf_fmt, first_frame(fname_base, wildcrd))); % Fix this 04d thing to match wildcard length
                 im = dfiread(fnm_ii); % read .dfi file
                 [~, ~, ~, ~, ~, ~, ~, ~, ~, ~, x, z]  = dfi_grid_read(im);
-            end              
+            end
 
-            if strcmpi(ColumnProperties{jj}.Field, 'image'); field_ii = 1;
-            elseif strcmpi(ColumnProperties{jj}.Field, 'vorty'); field_ii = 3;
-            elseif strcmpi(ColumnProperties{jj}.Field, 'u'); field_ii = 1;
-            elseif strcmpi(ColumnProperties{jj}.Field, 'w'); field_ii = 2;
-            else error("Unrecognised data type/Field for lab data");
+            if isfield(ColumnProperties{jj}, "Index"); field_ii = ColumnProperties{jj}.Index;
+            else
+                if strcmpi(ColumnProperties{jj}.Field, 'image'); field_ii = 1;
+                elseif strcmpi(ColumnProperties{jj}.Field, 'vorty'); field_ii = 3;
+                elseif strcmpi(ColumnProperties{jj}.Field, 'u'); field_ii = 1;
+                elseif strcmpi(ColumnProperties{jj}.Field, 'w'); field_ii = 2;
+                else error("Unrecognised data type/Field for lab data");
+                end
             end
     end
 
@@ -161,7 +164,7 @@ for jj = 1:n_columns
                 end
 
             case 'lab'
-                if n_dirs == 1 
+                if n_dirs == 1
                     fnm_ii = strrep(fname, wildcrd, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii)));
                     im = dfiread(fnm_ii); % read .dfi file
                     data = im.cdata(:, :, field_ii);
@@ -192,7 +195,7 @@ for jj = 1:n_columns
 
         clim(ax_handles{jj}(ii), c_range);
         try
-            clrmap = cmap_dict(ColumnProperties{jj}.Field); 
+            clrmap = cmap_dict(ColumnProperties{jj}.Field);
             clrmap = clrmap{1};
         catch
             clrmap = @() cmocean('amp');
@@ -253,7 +256,7 @@ for jj = 1:n_columns
     end
 
     if any(jj == labelled_columns) % Development note, it would improve ntitle placement for this to be done before ntitle
-        c = colorbar(ax_handles{jj}(ii)); 
+        c = colorbar(ax_handles{jj}(ii));
         cbar_label = clab_dict(ColumnProperties{jj}.Field);
         if strcmpi(ColumnProperties{jj}.Type, 'model_diff')
             cbar_label = "$\Delta$"+cbar_label;
