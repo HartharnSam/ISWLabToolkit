@@ -19,7 +19,7 @@ function [ax, BG_data, grid, Stats] = plot_dfi(fnm_in, BackgroundType, Foregroun
 %    Stats - Structure containing some statistics on the output data
 %
 %
-% Other m-files required: dfireadvel, dfi_grid_read
+% Other m-files required: dfiread, dfi_grid_read
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -56,9 +56,9 @@ end
 
 for ii = 1:length(fnm_in)
     if iscell(fnm_in)
-        im{ii} = dfireadvel(fnm_in{ii});  %File name, read in uncompressed AND uncompacted dfi file
+        im{ii} = dfiread(fnm_in{ii});  %File name, read in uncompressed AND uncompacted dfi file
     else
-        im{ii} = dfireadvel(fnm_in);
+        im{ii} = dfiread(fnm_in);
     end
     
     %% Set World Coordinate System (if not input as variable)

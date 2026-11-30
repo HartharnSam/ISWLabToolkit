@@ -168,7 +168,7 @@ for jj = 1:n_columns
                     fnm_ii = strrep(fname, wildcrd, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii)));
                     im = dfiread(fnm_ii); % read .dfi file
                     data = im.cdata(:, :, field_ii);
-                    %data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
+                 %   data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
                 else
                     data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcrd, X, Z, ColumnProperties{jj}.Times(ii));
                 end

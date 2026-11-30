@@ -42,7 +42,7 @@ spinsstartup; digiflowstartup;
 
 if ischar(digiflow_dir) % checks if one or more than one camera
     fnm_in = strrep(digiflow_dir, '####', sprintf('%04d',digiflow_ii));
-    im = dfireadvel(fnm_in);
+    im = dfiread(fnm_in);
     grids = dfi_grid_read(im);
     imagesc(grids.x, grids.y, im.cdata(:, :, 1));
     xlims = sort(grids.x);

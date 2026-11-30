@@ -94,7 +94,7 @@ for t = output.t
         frame_fname = convertCharsToStrings(strrep(input.fnames{i}, input.placeholder, sprintf('%04d', framenumber)));
         
         % Plot background
-        im = dfireadvel(frame_fname);
+        im = dfiread(frame_fname);
         if t == output.t(1) %Collect grid info
             input.Grid{i} = dfi_grid_read(im);
             %input.Grid{i} = struct('dx', dx, 'dy', dy, 'nx',nx, 'ny', ny, 'x', x, 'y', y);
