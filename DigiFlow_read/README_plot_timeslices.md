@@ -25,11 +25,12 @@ Each cell is a struct describing one column of the figure:
 | `DirectoryName` | always | Folder to `cd` into for this column (cell array of folders, for `'lab'`). |
 | `Type` | always | One of `'model'`, `'model_diff'`, `'lab'`. |
 | `Times` | always | Vector of output numbers / frame numbers to plot for this column. **Must be the same length for every column** — `n_times` is taken from column 1 and reused for all columns. |
-| `Field` | always | Which field to plot, e.g. `'rho'`, `'u'`, `'vorty'`, `'image'`. |
+| `Field` | always | Which field to plot. Options include `'rho'`, `'u'`, `'vorty'`, `'image'`. |
 | `xlimits` | always | 2-element x-axis limits for this column. |
 | `FGType` | optional | Foreground overlay: `'quiver'` (not yet functional, see review) or a field name to contour over the top. |
 | `contourlevels` | if `FGType` set and not `'quiver'` | Vector of contour levels to draw. |
 | `ReferenceDirectory`, `RefTimes` | `Type == 'model_diff'` only | Baseline directory/times to difference against. |
+| `FieldLabel` | optional, only if Field not configured | Label for colorbar of the field. |
 
     
 ## Output
