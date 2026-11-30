@@ -13,16 +13,16 @@ function copycamfiles(dateString, run_number, isNewWCS, isReprocess)
 % Subfunctions: none
 % MAT-files required: none
 %
-% See also: setup.sh,  OTHER_FUNCTION_NAME2
+% See also: setup.sh
 % Author: Sam Hartharn-Evans
 % School of Mathematics, Statistics and Physics, Newcastle University
-% email address: s.hartharn-evans2@newcastle.ac.uk
+% email address: sam.hartharn-evans@newcastle.ac.uk
 % GitHub: https://github.com/HartharnSam
-% 19-Jan-2022; Last revision: 19-Jan-2022
-% MATLAB Version: 9.10.0.1602886 (R2021a)
+% 19-Jan-2022; Last revision: 30-Nov-2026
+% MATLAB Version: 26.1.0.3203278 (R2026a)
 
 if strcmpi(dateString, 'TODAY')
-    dateString = datestr(now, 'ddmmyy');
+    dateString = datestr(now, 'yyyymmdd');
 end
 if nargin < 2
     run_number = 1;
@@ -35,6 +35,7 @@ if nargin < 4
 
 end
 digiflowstartup;
+
 %% Fixed parameters
 % Identify the current PC/Cameras
 listCompNames = {'19S-STB-48040','18S-STB-89472',  '18S-STB-48039'};
@@ -62,7 +63,7 @@ orig_cam_dir = fullfile(D_CamDir, dateString, list_CamNames{3});
 copyfile([orig_cam_dir, '\output_*.dfi'], new_cam_dir);
 try
     outputs = ls([orig_cam_dir, '\output_*.dfi']);
-    im = dfireadvel([orig_cam_dir, '\', outputs(1, :)]);
+    im = dfiread([orig_cam_dir, '\', outputs(1, :)]);
 catch
     warning('Output image may not be uncompacted/uncompressed')
 end
@@ -75,7 +76,7 @@ try
     copyfile([orig_cam_dir, '\ts_*.dfi'], new_cam_dir);
     try
         outputs = ls([orig_cam_dir, '\ts_*.dfi']);
-        im = dfireadvel([orig_cam_dir,'\', outputs(1, :)]);
+        im = dfiread([orig_cam_dir,'\', outputs(1, :)]);
     catch
         warning('Timeseries image may not be uncompacted/uncompressed')
     end
@@ -96,7 +97,7 @@ copyfile([orig_cam_dir, '\piv_hr_*.dfi'], new_cam_dir);
 
 try
     outputs = ls([orig_cam_dir, '\piv_hr_*.dfi']);
-    im = dfireadvel([orig_cam_dir,'\', outputs(1, :)]);
+    im = dfiread([orig_cam_dir,'\', outputs(1, :)]);
 catch
     warning('PIV image may not be uncompacted/uncompressed')
 end
@@ -116,7 +117,7 @@ if curr_CompNumber == 3
         %        copyfile([orig_cam_dir, '\ptv_*.dfi'], new_cam_dir);
         try
             outputs = ls([orig_cam_dir, '\ptv_*.dfi']);
-            im = dfireadvel([orig_cam_dir,'\', outputs(1, :)]);
+            im = dfiread([orig_cam_dir,'\', outputs(1, :)]);
         catch
             warning('PIV TS image may not be uncompacted/uncompressed')
         end
@@ -129,7 +130,7 @@ else
         warning('correct to piv_hr')
         try
             outputs = ls([orig_cam_dir, '\piv_hr_*.dfi']);
-            im = dfireadvel([orig_cam_dir,'\', outputs(1, :)]);
+            im = dfiread([orig_cam_dir,'\', outputs(1, :)]);
         catch
             warning('PIV image may not be uncompacted/uncompressed')
         end
@@ -142,7 +143,7 @@ else
         copyfile([orig_cam_dir, '\piv_ts.dfi'], new_cam_dir);
         try
             outputs = ls([orig_cam_dir, '\piv_ts.dfi']);
-            im = dfireadvel([orig_cam_dir,'\', outputs(1, :)]);
+            im = dfiread([orig_cam_dir,'\', outputs(1, :)]);
         catch
             warning('PIV TS image may not be uncompacted/uncompressed')
         end
