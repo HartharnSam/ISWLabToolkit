@@ -31,7 +31,7 @@ Each cell is a struct describing one column of the figure:
 | `contourlevels` | if `FGType` set and not `'quiver'` | Vector of contour levels to draw. |
 | `ReferenceDirectory`, `RefTimes` | `Type == 'model_diff'` only | Baseline directory/times to difference against. |
 | `FieldLabel` | optional, only if Field not configured | Label for colorbar of the field. |
-
+| `FNameBase` and `wildcrd` | optional, only used for `Type == lab` | Base filename and wildcard for lab images. Defaults to output_####.dfi (images) or piv_####.dfi for everything else. |
     
 ## Output
 
