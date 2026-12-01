@@ -4,9 +4,11 @@ This is a toolkit/collection of scripts, functions, bits of files that help to m
 
 ## Introduction
 The lab data primarily comes in 2 forms:
-- image-type data from cameras, processed initially in DigiFlow, 
-- density profile data from microconductivity probes (which run on an Arduino system). The scripts contain the main functions to run the systems, read this data into MATLAB and analyse, as well as in places scripts that interface into other software (primarily here DigiFlow). A couple of the MATLAB scripts help in the basic day-to-day running of the lab, e.g. `copycamfiles.m`, `Camera_parallelisation.m`.
-There is also metadata stored on paper record forms and in excel based index sheets
+- image-type data from cameras, processed initially in DigiFlow
+- density profile data from microconductivity probes (which run on an Arduino system)
+There is also metadata stored on paper record forms and in excel based index sheets.
+
+The scripts contain the main functions to run the systems, read this data into MATLAB and analyse, as well as in places scripts that interface into other software (primarily here DigiFlow). A couple of the MATLAB scripts help in the basic day-to-day running of the lab. 
 
 ## Installation 
 ### Full Installation
@@ -16,6 +18,19 @@ Then you'll want to add this whole ordeal to your MATLAB path, which can be done
 - temporarily with  ```addpath(genpath('path/to/the/toolkit'));```
 - permanently by adding the addpath... code to `startup.m`. startup.m should be found in the file you find by typing userpath into the matlab command window - if it is not, create one.
 
+## Functionality
+Quickguide: 
+| Task | Start Here |
+|---|---|
+| Read DigiFlow files | [dfiread](./src/DigiFlow_IO/dfiread.m), [dfdread](./src/DigiFlow_IO/dfdread.m), [dfi\_grid\_read](./src/DigiFlow_IO/dfi_grid_read.m), [dfsread](./src/DigiFlow_IO/dfsread.m), [ptv2mat](./src/DigiFlow_IO/ptv2mat.m) | 
+| Plot DigiFlow images | plot\_timeslices, plot\_dfi | 
+| Extract wave amplitude/wavelengths/speeds | LabWaveProperties | 
+| Compare to theory waves | calc\_DJL, calc\_kdv |
+| Calculate dissipation and APE | calc\_dissipation, dfi_ts2APE |
+| Feature identification | find\_boundaries | 
+| Day-to-day file management | setup.sh, copycamfiles.m | 
+| Camera setup | camera\_parallelisation, twocameras.dfc, UniqVision_... |
+| Run \& Process probe data | ./src/probes |
 ## Contents:
 ### Directories
 - [`/Cameras`](./Cameras) *This directory should contain files needed for camera operation in DigiFlow. More detailed README within*
@@ -38,31 +53,7 @@ Then you'll want to add this whole ordeal to your MATLAB path, which can be done
 - [`dfconf_add.m`](dfconf_add.m) * Adds variables (or initialises) a df.conf file in the current directory to store experiment-specific data in a way that is readable by dfconf_params *
 - [`dfconf_params.m`](dfconf_params.m) * Reads in the variables in a df.conf file to a MATLAB structure *
 
-## Wave Solutions
 
-Two scripts are included here (plus the entire DJLES package) which provide analytical solutions to ISWs. This is the Weakly Nonlinear Korteweg de Vries theory, and the fully nonlinear Dubreil-Jacotin-Long (DJL) equation.
-
-### KdV
-We get:
-
-$$ \lambda(-D^2+k^2 I)\phi = N^2(z)\phi $$
-
-$$ B_t = -cB_x + \epsilon 2r_{10}cBB_x + \mu r_{01}B_{xxx} $$
-
-Where $\phi(z)$ is the vertical structure function, $\epsilon$ is a small dimensionless parameter measuring wave amplitude, $\mu = (H/L)^2$ is a measure of the aspect ratio.
-
-Further discussion on the KdV equation can be found in [Lamb \& Yan 1996](https://doi.org/10.1175/1520-0485(1996)026%3C2712:TEOIWU%3E2.0.CO;2). 
-
-
-### DJL
-Fully nonlinear equation from the steady, incompressible Euler equations. In a constant background current:
-
-$$\nabla^2 \eta + \frac{N^2(z-\eta)}{U_0^2}\eta = 0$$
-
-## Acknowledgements & Licence
-This really is a collection of projects and scripts from various authors. The project overall was created by Sam Hartharn-Evans. The initial dfireadvel package, which became digiflow_read was created by J.K.Sveen@damtp.cam.ac.uk. The initial dissipation package within DigiFlow_read was created by Peter Sutherland. There are also contributions from Marek Stastna (University of Waterloo), Magda Carr (Newcastle University) and the DJLES package is the Dunphy et al. (2011) package. Where possible, individual acknowledgements have been made within scripts. 
-
-The package is licenced under the MIT licence, see [`LICENSE`](LICENCE) for more information. 
 
 ## Further Reading
 Things I found useful in this code writing:
@@ -71,3 +62,7 @@ Things I found useful in this code writing:
 
 ## Versioning 
 Versioning Tool for GitHub is provided using the following [guide](https://travishorn.com/semantic-versioning-with-git-tags-1ef2d4aeede6)
+
+
+![REPOSITORY Checks](https://github.com/HartharnSam/ISWLabToolkit/actions/workflows/matlab.yml/badge.svg)
+

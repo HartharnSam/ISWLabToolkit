@@ -1,3 +1,6 @@
 [submodule "DJLES"]
 	path = src/wavemakers/DJLES
 	url = https://github.com/mdunphy/DJLES.git
+[submodule "docs/DigiFlow-Installation"]
+	path = docs/DigiFlow-Installation
+	url = git@github.com:HartharnSam/DigiFlow-Installation.git
