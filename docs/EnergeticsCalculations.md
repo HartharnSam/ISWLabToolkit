@@ -7,7 +7,7 @@ These scripts are designed to calculate TKE dissipation from PIV fields, Written
 TODO Stuff: sort stuff
 
 ## Find Boundaries
-The script [`find_boundaries`](./find_boundaries.m) finds the location of the pycnocline and/or ice. In the case of ice, it can be used to mask that part of the flow. In both cases, a brightness threshold is used, although this is much more fiddly to find for the ice. 
+The script [`find_boundaries`](../src/energetics/find_boundaries.m) finds the location of the pycnocline and/or ice. In the case of ice, it can be used to mask that part of the flow. In both cases, a brightness threshold is used, although this is much more fiddly to find for the ice. 
 
 ## Calculate APE
 The script [`dfi_ts2APE`](../src/energetics/dfi_ts2APE.m) calculates APE density (J/m) from a column timeseries image using the method of Boegman et al. (2005). JFM, 531, 159-180. .
@@ -33,7 +33,7 @@ $$    \epsilon_d = 3 \nu \Biggl[ \Biggl< \left(\dfrac{\delta u}{\delta x}\right)
     2 \Bigg \langle \left(\dfrac{\delta u}{\delta z} \dfrac{\delta w}{\delta x}\right) \Bigg \rangle + 4/3 \Bigg \langle \left(\dfrac{\delta u}{\delta x} \dfrac{\delta w}{\delta z}\right) \Bigg \rangle \Biggr]
 $$
 
-The bit of code to do this is [`dissipation_gradient_2D`](./dissipation_gradient_2D.m), typically called from `calc_dissipation`, but can be used directly with inputs of _U, V, dx, dy, and_ $\nu$. 
+The bit of code to do this is [`dissipation_gradient_2D`](../src/energetics/dissipation_gradient_2D.m), typically called from `calc_dissipation`, but can be used directly with inputs of _U, V, dx, dy, and_ $\nu$. 
 
 The "Direct" parts output from calc_dissipation are _e_dir_. The following parts:
 - _x_ \& _y_: grids corresponding to direct dissipation estimates
@@ -84,7 +84,7 @@ The "Spectral" parts of calc_dissipation are _e_spec_. The following parts:
 - _e1d \& e1d\_Nasmyth_ averages of corresponding eps ones
 
 ## Plotting dissipation ##
-Plotting can be done simply via the _grd_ structure output by `calc_dissipation`, but primarily is through [`plot_dissipation`](./plot_dissipation.m). With inputs of:
+Plotting can be done simply via the _grd_ structure output by `calc_dissipation`, but primarily is through [`plot_dissipation`](../src/energetics/plot_dissipation.m). With inputs of:
 - _parameters_ : Structure containing which parameters to plot, from list "direct_windowed" (_e\_dir.e\_filt_), "direct_unwindowed" (_e\_dir.e\_image_), "spectral" (_e\_spec.e1d\_Nasmyth_), "profile" (_e\_spec.e\_1d_), "piv" and "rawimage"
 - _settings_ : structure containing plot settings (y_lim, x_lim, diss_lim, image_dir, image_file)
 - _e\_spec \& e\_dir_ : from `calc_dissipation`
