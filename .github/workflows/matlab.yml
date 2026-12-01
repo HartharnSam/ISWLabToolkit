@@ -7,23 +7,11 @@ on:
   pull_request:
 
 jobs:
-  check-repository:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check for MATLAB files
-        run: |
-          echo "MATLAB files found:"
-          find . -name "*.m"
-
   documentation: 
     runs-on: ubuntu-latest
     
     steps: 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       
       - uses: lycheeverse/lychee-action@v2
         with: 
