@@ -29,5 +29,5 @@ jobs:
         with: 
             args: > 
                 './**/*.md'
-                --exclude *github.com/HartharnSam/DigiFlow-Installation
-                --exclude https://*
+                --exclude github.com/HartharnSam/DigiFlow-Installation'
+                --exclude https://
