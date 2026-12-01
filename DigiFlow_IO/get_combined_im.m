@@ -1,11 +1,9 @@
-%function get_combined_im(dirs, fname_base, wildcrd, X_all, Z_all, time)
+function get_combined_im(dirs, fname_base, wildcrd, X_all, Z_all, time)
+% GET_COMBINED_IM - combines the given camera files into a single data frame
+% Will only work if dirs is multiple directories
+% Works by interpolation of each frame onto the shared grid provided by X_all, Z_all
+% SEE ALSO: get_combined_grid
 
-dirs = ["../../cam1/020916/", "../../cam2/020916"];
-fname_base = "piv_###.dfi";
-wildcrd = "###";
-time = [699 670]; % TODO: build in functionality for offset output numbers
-x = linspace(2.65, 3.95, 1000); z = linspace(0, 0.4, 500);
-[X_all, Z_all]= meshgrid(x, z);
 
 field_all = X_all.*NaN;
 for kk = 1:length(dirs)

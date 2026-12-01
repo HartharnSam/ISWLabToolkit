@@ -1,4 +1,4 @@
-function contents = DigiFlowContents(category)
+function contents = LabContents(category)
 %DigiFlowContents - Lists functions of the DigiFlow_dfi_read package
 %
 % Inputs:
