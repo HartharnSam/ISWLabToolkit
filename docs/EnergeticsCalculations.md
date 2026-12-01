@@ -10,7 +10,7 @@ TODO Stuff: sort stuff
 The script [`find_boundaries`](./find_boundaries.m) finds the location of the pycnocline and/or ice. In the case of ice, it can be used to mask that part of the flow. In both cases, a brightness threshold is used, although this is much more fiddly to find for the ice. 
 
 ## Calculate APE
-The script [`dfi_ts2APE`](./dfi_ts2APE.m) calculates APE density (J/m) from a column timeseries image using the method of Boegman et al. (2005). JFM, 531, 159-180. .
+The script [`dfi_ts2APE`](../src/energetics/dfi_ts2APE.m) calculates APE density (J/m) from a column timeseries image using the method of Boegman et al. (2005). JFM, 531, 159-180. .
 Pycnocline location calculated from find_boundaries, pycnocline location tool, then smoothed. 
 ![Pycnocline detection](./dfi_ts2APE.png)
 
@@ -24,7 +24,7 @@ TODO:
 
 
 ## Dissipation
-Running [`calc_dissipation`](./calc_dissipation.m) produces structures with the various calculated dissipation, both spectral and direct, and using 1 & 2D. Dissipation calculations for PIV is based on [Doron et al. (2001)](https://doi.org/10.1175/1520-0485(2001)0312108:TCADEI%3E2.0.CO;2).
+Running [`calc\_dissipation`](../src/energetics/calc_dissipation.m) produces structures with the various calculated dissipation, both spectral and direct, and using 1 & 2D. Dissipation calculations for PIV is based on [Doron et al. (2001)](https://doi.org/10.1175/1520-0485(2001)0312108:TCADEI%3E2.0.CO;2).
 
 ### Direct
 We can calculate dissipation directly, using the Direct estimate version of Doron et al. (2001), assuming isotropic turbulence:
@@ -43,7 +43,7 @@ The "Direct" parts output from calc_dissipation are _e_dir_. The following parts
 - _e\_filt_ : A window-mean filter applied to _e_dir.e_image_
 
 ### Spectral
-Various forms of these exist in 1D and 2D. Essentially, these calculate the power spectra of the velocity data [`spec2_ps_nopad.m`](./spec2_ps_nopad.m)/ [`spec_ps_nopad.m`](./spec_ps_nopad.m) and calculates the value of $\epsilon$ which closest fits the observed spectrum. 
+Various forms of these exist in 1D and 2D. Essentially, these calculate the power spectra of the velocity data [`spec2_ps_nopad.m`](../src/energetics/spec2_ps_nopad.m)/ [`spec_ps_nopad.m`](../src/energetics/spec_ps_nopad.m) and calculates the value of $\epsilon$ which closest fits the observed spectrum. 
 The Fourier transform of the velocity is calculate. $u_i$ and $k_i$ are velocity wavenumber in the $i$ direction, ( $i=1, 2$ and $3$ are the $x, y,$ and $z$ planes) at coordinate ( $x_n$ , $z_n$ ), and $W(x_n)$ is a windowing function. 
 
 $$ F_i(k_1, z_j) = \sum_n u_i(x_n, z_j)W(x_n, z_j) e^{-ik_1x_n} $$

@@ -22,4 +22,4 @@ $$\nabla^2 \eta + \frac{N^2(z-\eta)}{U_0^2}\eta = 0$$
 ## Acknowledgements & Licence
 This really is a collection of projects and scripts from various authors. The project overall was created by Sam Hartharn-Evans. The initial dfireadvel package, which became digiflow_read was created by J.K.Sveen@damtp.cam.ac.uk. The initial dissipation package within DigiFlow_read was created by Peter Sutherland. There are also contributions from Marek Stastna (University of Waterloo), Magda Carr (Newcastle University) and the DJLES package is the Dunphy et al. (2011) package. Where possible, individual acknowledgements have been made within scripts. 
 
-The package is licenced under the MIT licence, see [`LICENSE`](LICENCE) for more information. 
+The package is licenced under the MIT licence, see [`LICENSE`](../LICENCE) for more information. 

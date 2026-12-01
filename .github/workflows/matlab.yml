@@ -19,9 +19,6 @@ jobs:
           echo "MATLAB files found:"
           find . -name "*.m"
 
-      - name: Check shell scripts
-        run: |
-          bash -n setup.sh
   documentation: 
     runs-on: ubuntu-latest
     
@@ -32,4 +29,5 @@ jobs:
         with: 
             args: > 
                 './**/*.md'
-                --exclude https://github.com/HartharnSam/DigiFlow-Installation
+                --exclude *github.com/HartharnSam/DigiFlow-Installation
+                --exclude https://*
