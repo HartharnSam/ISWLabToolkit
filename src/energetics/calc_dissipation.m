@@ -20,7 +20,7 @@ function [e_dir, e_spec, ok_comp] = calc_dissipation(piv_dir, piv_fname, win_siz
 %   e_dir - Structure of direct - calculated dissipation, and relevant grids
 %   ok_comp - boolean ok calculation matrix
 %
-% Other m-files required: dfireadvel, dfi_grid_read, cmocean,
+% Other m-files required: dfiread, dfi_grid_read, cmocean,
 % find_boundaries, dissipation_gradient_2D, spec2_ps_nopad,
 % spec_ps_nopad, NasmythFit
 % Subfunctions: none
@@ -52,7 +52,7 @@ end
 if isa(piv_fname, 'struct')
     im = piv_fname;
 else
-    im = dfireadvel(fullfile(piv_dir, piv_fname)); %File name, read in uncompressed AND uncompacted piv file
+    im = dfiread(fullfile(piv_dir, piv_fname)); %File name, read in uncompressed AND uncompacted piv file
 end
 U = im.cdata(:,:,1);
 V = im.cdata(:,:,2);

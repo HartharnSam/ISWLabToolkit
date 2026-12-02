@@ -3,7 +3,7 @@
 % Reads in raw images frame by frame, identifies the float (using
 % find_boundaries) and takes a row (ts_level) to construct the hovmoller. 
 % 
-% Other m-files required: dfireadvel, dfi_grid_read, find_boundaries,
+% Other m-files required: dfiread, dfi_grid_read, find_boundaries,
 % completion
 % Subfunctions: none
 % MAT-files required: none
@@ -37,7 +37,7 @@ diagnostic_plot = true; % plots (intermittently) the hovmoller and raw image wit
 %% Run the code
 % Preallocate arrays by reading in an example image and the grid
 fnm_in = strrep('output_####.dfi', '####', sprintf('%04d',0));
-im = dfireadvel(fnm_in);
+im = dfiread(fnm_in);
 grid = dfi_grid_read(im);
 
 nt = length(dir('output_*.dfi'));
@@ -46,7 +46,7 @@ ts_data = NaN(nt, nx);
 
 for ii = 1:nt
     fnm_in = strrep('output_####.dfi', '####', sprintf('%04d',ii-1));
-    im = dfireadvel(fnm_in);
+    im = dfiread(fnm_in);
     data = im.cdata(:, :, 1);
     % Add in ice and pycnocline boundaries
     % Threshold for brightness attributed to "Ice"

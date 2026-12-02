@@ -20,10 +20,12 @@ probes = [2];   % list of probe channels (ie. probes = [2 3 4];)
 depth_shift = 0.00;     % Depth shift if dropped after this reading
 pot_top_height = 0.30; % Probe height at top
 
-
 %% Call function
 [raw_data, fitted_data] = probe_read(input_filename, travel, total_depth, density_lims, cut, probes, depth_shift, pot_top_height);
 
+z = data.FittedData(:, 4);
+rho = data.FittedData(:, 2);
+N2 = calc_N2(z, rho);
 
 %% Save data
 if final == true

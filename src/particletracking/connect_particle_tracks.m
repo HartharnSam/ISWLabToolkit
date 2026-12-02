@@ -3,7 +3,7 @@
 %velocities
 %
 % Other m-files required: FiniteDiff, smooth (Curve Fitting Toolbox),
-% dfi_grid_read, dfireadvel
+% dfi_grid_read, dfiread
 % MAT-files required: ptv_tracks_compiled
 %
 % See also: CALC_FLOAT_HOVMOLLER
@@ -66,7 +66,7 @@ load(fullfile(dirname, 'new_ptv_tracks_compiled.mat'), 'ptv'); % Load in the dat
 %load(fullfile(dirname, 'ptv_tracks_compiled.mat'), 'ptv'); % Load in the data
 
 % Make a conversion from pixels to WCS
-im = dfireadvel(fullfile(dirname, 'output_0000.dfi'));
+im = dfiread(fullfile(dirname, 'output_0000.dfi'));
 Grid  = dfi_grid_read(im);
 timestep = 1/30;
 n_particles = ptv.n_particles;

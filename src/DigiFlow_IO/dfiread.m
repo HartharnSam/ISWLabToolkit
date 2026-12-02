@@ -264,7 +264,7 @@ while ~isempty(p.DataType) %isstr(dec2hex(p.DataType)),
             
         case {'2001','2002'}
             % Colormap-name, ignore for now in Matlab
-            if strmp(str,'2001')
+            if strcmp(str,'2001')
                 iLen = 64;
             else
                 iLen = fread(f.iLen,'uint32');

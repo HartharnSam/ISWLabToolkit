@@ -9,7 +9,7 @@ diagnostic = false;
 
 ice_props.im_ice_threshold = 100; % Threshold for brightness attributed to "Ice"
 win_size = 64; 
-im = dfireadvel([piv_dir piv_fname]);
+im = dfiread([piv_dir piv_fname]);
 dx = abs(im.xWorldPerPixel); dy = abs(im.yWorldPerPixel);
 sample_freq = 2*pi*dx; f_nyq = sample_freq/2; 
 Lx = abs(im.nx *im.xWorldPerPixel);

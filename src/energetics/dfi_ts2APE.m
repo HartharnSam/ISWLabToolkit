@@ -20,7 +20,7 @@ function APE = dfi_ts2APE(filename, t0, t1, delta_rho, c0, ref_y)
 % Outputs:
 %    APE - Calculated APE
 %
-% Other m-files required: dfi_grid_read, dfireadvel, find_boundaries
+% Other m-files required: dfi_grid_read, dfiread, find_boundaries
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -38,7 +38,7 @@ function APE = dfi_ts2APE(filename, t0, t1, delta_rho, c0, ref_y)
 
 close all;
 % Load data
-im = dfireadvel(filename);
+im = dfiread(filename);
 grid = dfi_grid_read(im);
 % Locate the pycnocline
 II = find_boundaries(filename, 'pycnocline', [], [], false);

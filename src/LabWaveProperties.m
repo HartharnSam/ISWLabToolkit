@@ -11,7 +11,7 @@ function LabWaveProperties(filename, y_ref, clrmap, type, amplitude)
 %    type - [Optional, default "amp"] Parameter set to calculate ("amp" or
 %    "wavelength")
 %
-% Other m-files required: dfireadvel; plot_dfi; mginput
+% Other m-files required: dfiread; plot_dfi; mginput
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -49,7 +49,7 @@ if nargin > 1
 end
 
 %
-im = dfireadvel(input_fnm);
+im = dfiread(input_fnm);
 cannyedge = true;
 if cannyedge
     Im = edge(im.cdata, 'Canny', [.001 .2]);

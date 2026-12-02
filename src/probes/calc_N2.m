@@ -1,12 +1,9 @@
-% Calculate N2 from lab probe measurements
-clc; clearvars; close all;
 
-% CHANGE HERE the probe measurement ID
-load 11102022
-
-% Loads in the data from the .mat file
-z = data.FittedData(:, 4);
-rho = data.FittedData(:, 2);
+function N2 = calc_N2(z, rho)
+%CALC_N2: Calculate N2 buoyancy frequency from lab probe measurements
+% Inputs: 
+%   - z : Depths
+%   - rho: densities
 
 % Initial plot of density
 subplot(1, 2, 1)
