@@ -33,13 +33,13 @@ Quickguide:
 | Run \& Process probe data | ./src/probes |
 ## Contents:
 ### Directories
-- [`/Cameras`](./Cameras) *This directory should contain files needed for camera operation in DigiFlow. More detailed README within*
-- [`/DigiFlow_read`](./DigiFlow_read) *This directory should contain files needed for reading & processing DigiFlow data in MATLAB. More detailed README within*
-- [`/DJLES`](./DJLES) *DJL Solver for MATLAB. Submodule only - so links directly to the GitHub repository.* 
-- [`/Probes`](./Probes) *More detailed README within*
+- [`/Cameras`](./src/Cameras) *This directory should contain files needed for camera operation in DigiFlow. More detailed README within*
+- [`/DigiFlow_read`](.src/DigiFlow_IO) *This directory should contain files needed for reading & processing DigiFlow data in MATLAB. More detailed README within*
+- [`/DJLES`](.src/wvemakers/DJLES) *DJL Solver for MATLAB. Submodule only - so links directly to the GitHub repository.* 
+- [`/Probes`](./src/probes) *More detailed README within*
 	- [`/ProbeDrivers`](./ProbeDrivers/) Drivers *This directory should contain files needed for operating the probes using the arduino software.*
 	- [`./`](./Probes) *Main directory contains files needed for processing probe data in MATLAB*
-- [`/extras`](./extras) * Just some helper functions that are called by other functions here*
+- [`/utilities`](./src/utilities) * Just some helper functions that are called by other functions here*
 ### Wavemaker codes
 - [`calc_DJL.m`](./src/wavemakers/calc_DJL.m) *Calculates a DJL wave to match a given lab setup (e.g. actual densities, layer depths & wave amplitude)*
 - [`calc_DJL_fromAPE.m`](./src/wavemakers/calc_DJL_fromAPE.m) *As above, but with input of APE, not amplitude*
