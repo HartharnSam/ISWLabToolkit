@@ -41,17 +41,17 @@ Quickguide:
 	- [`./`](./Probes) *Main directory contains files needed for processing probe data in MATLAB*
 - [`/extras`](./extras) * Just some helper functions that are called by other functions here*
 ### Wavemaker codes
-- [`calc_DJL.m`](calc_DJL.m) *Calculates a DJL wave to match a given lab setup (e.g. actual densities, layer depths & wave amplitude)*
-- [`calc_DJL_fromAPE.m`](calc_DJL_fromAPE.m) * As above, but with input of APE, not amplitude*
-- [`calc_kdv.m`](calc_kdv.m) *Same as calc_DJL but for a kdv wave*
+- [`calc_DJL.m`](./src/wavemakers/calc_DJL.m) *Calculates a DJL wave to match a given lab setup (e.g. actual densities, layer depths & wave amplitude)*
+- [`calc_DJL_fromAPE.m`](./src/wavemakers/calc_DJL_fromAPE.m) *As above, but with input of APE, not amplitude*
+- [`calc_kdv.m`](./src/wavemakers/calc_kdv.m) *Same as calc_DJL but for a kdv wave*
 ### Setup Codes
-- [`camera_parallelisation.m`](camera_parallelisation.m) *helps in the task of parallelising the cameras to the tank*
-- [`copycamfiles.m`](copycamfiles.m) * Copies the day's data from local D: drives to a central OneDrive - always needs modifications to new systems*
-- [`setup.sh`](setup.sh) *Sets up folder structures each day, makes sure copies of relevant scripts are where they'll need to be later on*
+- [`camera_parallelisation.m`](./src/Cameras/camera_parallelisation.m) *helps in the task of parallelising the cameras to the tank*
+- [`copycamfiles.m`](./src/labutilities/copycamfiles.m) *Copies the day's data from local D: drives to a central OneDrive - always needs modifications to new systems*
+- [`setup.sh`](./src/labutilities/setup.sh) *Sets up folder structures each day, makes sure copies of relevant scripts are where they'll need to be later on*
 ### Standalone Post-Processing
-- [`LabWaveProperties.m`](LabWaveProperties.m) *New method of picking points on the pycnocline using MATLAB GUI, and saves/outputs amplitudes and wave velocity. Crucially, saves the picked points for replicability. Now also does wavelength measurements*
-- [`dfconf_add.m`](dfconf_add.m) * Adds variables (or initialises) a df.conf file in the current directory to store experiment-specific data in a way that is readable by dfconf_params *
-- [`dfconf_params.m`](dfconf_params.m) * Reads in the variables in a df.conf file to a MATLAB structure *
+- [`LabWaveProperties.m`](./src/LabWaveProperties.m) *New method of picking points on the pycnocline using MATLAB GUI, and saves/outputs amplitudes and wave velocity. Crucially, saves the picked points for replicability. Now also does wavelength measurements*
+- [`dfconf_add.m`](./src/DigiFlow_IO/dfconf_add.m) *Adds variables (or initialises) a df.conf file in the current directory to store experiment-specific data in a way that is readable by dfconf_params*
+- [`dfconf_params.m`](./src/DigiFlow_IO/dfconf_params.m) *Reads in the variables in a df.conf file to a MATLAB structure*
 
 
 
