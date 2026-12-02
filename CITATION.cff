@@ -6,8 +6,7 @@ title: ISW Lab Toolkit
 message: 'If you use this software, please cite it as below.'
 type: software
 authors:
-  - given-names: Samuel
-    name-particle: G.
+  - given-names: Samuel G.
     family-names: Hartharn-Evans
     email: sam.hartharn-evans@newcastle.ac.uk
     affiliation: Newcastle University
