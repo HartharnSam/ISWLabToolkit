@@ -35,7 +35,7 @@ Quickguide:
 ### Directories
 - [`/Cameras`](./src/Cameras) *This directory should contain files needed for camera operation in DigiFlow. More detailed README within*
 - [`/DigiFlow_read`](./src/DigiFlow_IO/) *This directory should contain files needed for reading & processing DigiFlow data in MATLAB. More detailed README within*
-- [`/DJLES`](.src/wavemakers/DJLES*) *DJL Solver for MATLAB. Submodule only - so links directly to the GitHub repository.* 
+- [`/DJLES`](.src/wavemakers/) *DJL Solver for MATLAB. Submodule only - so links directly to the GitHub repository.* 
 - [`/Probes`](./src/probes) *More detailed README within*
 	- [`/ProbeDrivers`](./src/probes/ProbeDrivers/) Drivers *This directory should contain files needed for operating the probes using the arduino software.*
 	- [`./`](./src/probes) *Main directory contains files needed for processing probe data in MATLAB*
