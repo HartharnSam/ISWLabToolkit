@@ -1,0 +1,21 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: ISW Lab Toolkit
+message: 'If you use this software, please cite it as below.'
+type: software
+authors:
+  - given-names: Samuel
+    name-particle: G.
+    family-names: Hartharn-Evans
+    email: sam.hartharn-evans@newcastle.ac.uk
+    affiliation: Newcastle University
+    orcid: 'https://orcid.org/0000-0003-4643-8932'
+abstract: >-
+  This is a toolkit/collection of scripts, functions, bits
+  of files that help to make the lab work go smoothly in the
+  Geophysical Fluid Dynamics lab in Newcastle University.
+license: MIT
+version: v3.1.0
+date-released: '2026-12-02'
