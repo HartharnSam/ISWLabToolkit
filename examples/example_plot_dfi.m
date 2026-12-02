@@ -1,15 +1,10 @@
 clc; clearvars; close all;
-% dfi_image - Plots dfi outputs from DigiFlow, by reading in DigiFlow Image
+%DFI_IMAGE - Plots dfi outputs from DigiFlow, by reading in DigiFlow Image
 % files and output to an avi movie or single frame image
 % Note: input .dfi must be uncompressed and uncompacted
 
-% other m-files required: subaxis.m v1.1.0.0
-%                         (uk.mathworks.com/matlabcentral/filexchange/3696-subaxis-subplot)
+% other m-files required:
 %                        plot_dfi
-
-%% DEVELOPMENT
-% Currently loops mixed up, so won't be able to do a video with multiple
-% frames
 
 %% User Set Variables
 % Input Files
@@ -47,7 +42,6 @@ y1 = [0.05 .1];
 n_panels = length(m);
 
 % Settings for stacked plots
-subaxis_settings = ("'SpacingVert', .02, 'Margin', .09");
 
 ArgsIn = struct('colormap', singlecycle, 'q_scale', q_scale,...
     'Resolution', dn); %, 'x1', x1, 'y1', y1);
@@ -70,9 +64,11 @@ if strcmp(outputFileType, 'avi')
 elseif strcmp(outputFileType, 'mp4')
     vid = VideoWriter(outputFile, 'MPEG-4'); % Output file
 end
+tiledlayout(ni, mi, 'TileIndexing', 'columnmajor', 'TileSpacing', 'tight');
 
 %% Read in file
 Grids = cell(n_panels, 1);
+
 for t = 1:n
     for ii = 1:n_panels
         fnm_0 = fullfile(InputDirectory, join([fnm(ii), '.dfi'], ''));
@@ -80,8 +76,7 @@ for t = 1:n
         % Sort out the axes
         i = ceil(ii/mi);
         j = mod(ii-1, mi)+1;
-        
-        eval(join(['ax(ii) = subaxis(ni, mi, j, i, ', subaxis_settings, ');'], ""));
+        ax(ii) = nexttile; 
         
         if any(ii == x_axis_labelled)
             is_xaxisLabelled = true;

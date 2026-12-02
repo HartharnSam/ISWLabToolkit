@@ -16,8 +16,7 @@ function KdV = calc_kdv(Hs, h_2, d, delrho, amp_perc)
 %    KdV - Output structure of KdV coefficients, and for physical solution
 %    implementation, the physical solutions of the KdV equation
 %
-% Other m-files required: cmocean, djles_diffmatrix, dfles_gradient,
-% subaxis, 
+% Other m-files required: cmocean, djles_diffmatrix, dfles_gradient, 
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -172,17 +171,18 @@ if length(Hs) == 1
 
     %% Plot those fields
     figure
-    subaxis(3, 1, 1);
+    tiledlayout(3, 1);
+    nexttile; 
     pcolor(XC, ZC, density); cmocean('dense'); c = colorbar; ylabel(c, 'density');
     hold on
     contour(XC, ZC, density, [1 1], '-k');
     ylabel('z (m)');
 
-    subaxis(3, 1, 2);
+    nexttile; 
     pcolor(XC, ZC, u); caxis([-1 1].*.1); cmocean('balance'); c = colorbar;
     ylabel(c, 'u (m/s)'); ylabel('z (m)');
 
-    subaxis(3, 1, 3);
+    nexttile; 
     pcolor(XC, ZC, w); caxis([-1 1].*0.05); cmocean('balance'); c = colorbar;
     ylabel(c, 'w (m/s)'); ylabel('z (m)'); xlabel('x (m)');
 

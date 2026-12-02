@@ -21,8 +21,8 @@ function [e_dir, e_spec, ok_comp] = calc_dissipation(piv_dir, piv_fname, win_siz
 %   ok_comp - boolean ok calculation matrix
 %
 % Other m-files required: dfireadvel, dfi_grid_read, cmocean,
-% find_boundaries, dissipation_gradient_2D, subaxis, spec2_ps_nopad,
-% spec_ps_nopad, NasmythFit, subaxis
+% find_boundaries, dissipation_gradient_2D, spec2_ps_nopad,
+% spec_ps_nopad, NasmythFit
 % Subfunctions: none
 % MAT-files required: none
 %

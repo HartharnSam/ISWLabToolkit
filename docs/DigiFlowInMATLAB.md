@@ -1,6 +1,7 @@
-# DigiFlow Read MATLAB Package
+# DigiFlow to MATLAB sub-package
+See .src/DigiFlow\_IO and ./src/DigiFlow\_plotting
 
-## What the project does 
+## What the subpackage does 
 MATLAB based package/workflow for processing output of DigiFlow
 
 ## Why the project is useful
@@ -30,7 +31,6 @@ for ii = 1:100
 	imagesc(x, y, im.cdata(:, :, 1)); set(gca, 'YDir', 'normal'); drawnow;
 end
 ``` 
-is useful. 
 
 ## Contents
 ### I/O (Data reading) functions
@@ -40,24 +40,15 @@ is useful.
 - [`dfsread.m`](../src/DigiFlow_IO/dfsread.m) is for the .dfs (**D**igi**F**low **S**tatus files), but is even less tested, and I don't think it works. 
 - [`ptv2mat.m`](../src/DigiFlow_IO/ptv2mat.m) is for reading in the output of Particle Tracking Velocimetry, via [`dtf2txt.dfc`](../src/Cameras/dft2txt.dfc) and outputting as .mat
 
-### Combining Scripts
+### Functions for combining cameras
 Consider there are three ways to stitch images from different cameras together:
 - [`combine_dfi_images.m`](../src/DigiFlow_plotting/combine_dfi_images.m) sequentially reads in .dfi images and plots them over each other, such that the final image has the most recently plotted image on top in case of overlap. Can handle videos \& saving. Computationally less expensive, but graphically intensive due to overlap. 
 - [`combine_im.m`](../src/DigiFlow_plotting/combine_im.m) loads all the images and stitches them together using interpolation, and as a result is smoother (it incorporates all data in case of overlap), computationally quite expensive, but graphically not too bad. Output is a data matrix, which can be re-analysed in the same was as the output of dfiread. 
 - [`combine_digiflow_avi.m`](../src/DigiFlow_plotting/combine_digiflow_avi.m) the "easiest" fix to combine images, output each as .avi, and then re-stitch together. It kind of works, is quick to run, but it's not a "nice" solution. 
 - [`convert_video.m`](../src/labutilities/convert_video.m) - doesn't truly fit in this category, but a useful tool for data format conversion in MATLAB, slower than an online thing, but no risk of dodgy downloads, or limits. It doesn't work for sound (yet). 
 
-### Plotting
-- [`plot_dfi`](../src/DigiFlow_plotting/plot_dfi.m) is the baseline plotter, it "should" fairly easily produce some nice looking plots. 
+### Plotting (./src/DigiFlow_plotting)
+- [`plot_dfi`](../src/DigiFlow_plotting/plot_dfi.m) is a base plotter, it "should" fairly easily produce some nice looking plots, and act as an example script for other functions. 
 - [`mstreamline`](../src/DigiFlow_plotting/mstreamline.m) produces streamlines from the velocity field, works in a slightly different way to `streamline`, which is sometimes beneficial to users. See plot_dfi.m for example usage. 
 - [`vekplot2.m`](../src/DigiFlow_plotting/vekplot2.m) plots quiver arrows, but unlike the matlab quiver function, they are scaled properly!
 - [`vekLeg.m`](../src/DigiFlow_plotting/vekLeg.m) produces the legend (scale arrow) for vekplot2.m
-
-### Subpackages
-- [`/colormaps`](../src/utilities/colormaps) contains all of DigiFlow's inbuilt colormaps, plus newbluewhitered (perceptually uniform) and bluewhitered (non-perceptually uniform) - which are similar to the [cmocean](https://uk.mathworks.com/matlabcentral/fileexchange/57773-cmocean-perceptually-uniform-colormaps) 'delta' colormap. 
-- [`energetics`](../src/energetics/) contains various tools for analysing energetics measures in the experimental output. Primarily the dissipation calculation code from Peter Sutherland, and the APE estimation code. 
-- [`particletracking`](../src/particletracking) codes for processing particle tracking, see individual readme for this. 
-
-## Users will also need
-- [subaxis.m package](https://www.mathworks.com/matlabcentral/fileexchange/3696-subaxis-subplot) - NOTE: this is in the extras part of the ISWLabToolkit.
-

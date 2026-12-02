@@ -30,7 +30,7 @@ function combine_dfi_images(input,  output)
 %    % Run the script
 %    combine_dfi_images(input, output);
 %
-% Other m-files required: subaxis
+% Other m-files required: 
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -63,7 +63,7 @@ end
 % Open figure
 fig = gcf;
 if ~isfield(input, 'Ax')
-    input.ax = subaxis(1, 1, 1);
+    input.ax = gca;
 end
 input.Ax.XLimMode = 'manual';
 xlim(input.Ax, output.xlimits);

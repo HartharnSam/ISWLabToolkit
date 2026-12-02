@@ -16,7 +16,7 @@ function fig = plot_dissipation(parameters, settings, e_spec, e_dir, II, ice_lin
 % Outputs:
 %    fig - Figure handle for plotted figure
 %
-% Other m-files required: cmocean, dfireadvel, newbluewhitered, plot_dfi, subaxis
+% Other m-files required: cmocean, dfiread, newbluewhitered, plot_dfi
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -53,11 +53,11 @@ diss_lim = settings.diss_lim;
 x_lim = settings.x_lim; y_lim = settings.y_lim;
 
 fig = figure(12); clf;
-
+tiledlayout(n_rows, n_columns);
 %% --- Plot direct estimates before windows --- %%
 if ~isempty(positioning.direct_unwindowed)
     ax_pos = positioning.direct_unwindowed;
-    s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
+    s(ax_pos) = nexttile(ax_pos);
     imagesc(e_dir.x, e_dir.y, log10(e_dir.e_image)); shading flat; cmocean('amp');
     set(ax_pos, 'YDir', 'normal', 'XDir', 'reverse');
     axis equal;
@@ -82,7 +82,7 @@ end
 %% --- Plot direct estimates with windows --- %%
 if ~isempty(positioning.direct_windowed)
     ax_pos = positioning.direct_windowed;
-    s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
+    s(ax_pos) = nexttile(ax_pos);
     e_dir_plot = e_dir.e_filt;
     % Use contourf with line style 'none' due to pixelation of imagesc
     contourf(e_spec.x, e_spec.y, log10(e_dir_plot), diss_lim(1):.1:diss_lim(2), 'LineStyle', 'none');
@@ -112,7 +112,7 @@ end
 %% --- Plot spectral dissipation estimate --- %%
 if ~isempty(positioning.spectral)
     ax_pos = positioning.spectral;
-    s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
+    s(ax_pos) = nexttile(ax_pos);
     spec_plot = grd.1d_Nasmyth;
     
     % pcolor(linspace(x_range(1),x_range(2),n),linspace(y_range(2),y_range(1),m),log10(e_grad_im(end:-1:1,:)))
@@ -147,7 +147,7 @@ end
 % --- spectral and direct TKE dissipation estimates ---
 if ~isempty(positioning.profile)
     ax_pos = positioning.profile;
-    s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
+    s(ax_pos) = nexttile(ax_pos);
     if ice_lines(ax_pos)
         
         e_spec.e1d(e_spec.ice_mask) = NaN;
@@ -167,7 +167,7 @@ end
 
 if ~isempty(positioning.piv)
     ax_pos = positioning.piv;
-    s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
+    s(ax_pos) = nexttile(ax_pos);
     ArgsIn.Parameter = 3;
     ArgsIn.q_scale = .2;
     ArgsIn.Resolution = 24;
@@ -198,9 +198,9 @@ end
 
 if ~isempty(positioning.rawimage)
     ax_pos = positioning.rawimage;
-    s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
+    s(ax_pos) = nexttile(ax_pos);
     image_dir = settings.image_dir;
     image_file = settings.image_file;
-    im = dfireadvel(fullfile(image_dir, image_file)); % read .dfi file
+    im = dfiread(fullfile(image_dir, image_file)); % read .dfi file
     imagesc(s(ax_pos), Grid.x_range, Grid.y_range, im.cdata(:, :, 1), [0 1]);
 end

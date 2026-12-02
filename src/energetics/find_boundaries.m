@@ -14,17 +14,16 @@ function II = find_boundaries(image_fname, type, ice_thickness, im_ice_threshold
 %
 % Outputs:
 %    II - Structure containing:
-%           - II.og - dfireadvel structure
-%           - II.im - dfireadvel colordata (im.cdata)
-%           - II.im - dfireadvel colordata (im.cdata)
+%           - II.og - dfiread structure
+%           - II.im - dfiread colordata (im.cdata)
+%           - II.im - dfiread colordata (im.cdata)
 %           - II. grid - outputs from dfi_grid_read
 %           - II.y_ice or II.y_interface - Location of detected interface
 %           - II.qpy / II.qpx - Region bounded by ice/upper boundary
 %           - II.y_shallow_peak or II.y_deep_peak - image used for peak
 %           detection
 %
-% Other m-files required: dfireadvel, cmocean, newbluewhitered, plot_dfi,
-% subaxis
+% Other m-files required: dfiread, cmocean, newbluewhitered
 % Subfunctions: none
 % MAT-files required: none
 %
@@ -49,7 +48,7 @@ end
 
 %% Read in the "image"
 if ~isa(image_fname, 'struct')
-    II.og = dfireadvel(fullfile(image_fname));
+    II.og = dfiread(fullfile(image_fname));
     II.im = II.og.cdata;
     [II.x_range, II.y_range, II.dx, II.dy, II.nx, II.ny, II.x0, II.y0, II.x, II.y] = dfi_grid_read(II.og);
 
@@ -129,7 +128,8 @@ II.qpx = [1; 1]*II.x; % Paired X coordinates at each x point
 if diagnostic
     figure(11);
     % First plot the full raw image with boundaries on
-    diag_sp(3) = subaxis(2, 2, 3);
+    tiledlayout(2, 2);
+    diag_sp(3) = nexttile(3);
     imagesc(II.x, II.y, II.im); shading flat; cmocean('grey');
     set(gca, 'YDir', 'normal', 'XDir', 'reverse');
     %axis equal;
@@ -146,7 +146,7 @@ if diagnostic
             title('Detected peaks')
             
             % Plot the shallow peak fitting image
-            diag_sp(1) = subaxis(2, 2, 1);
+            diag_sp(1) = nexttile(1);
             imagesc(II.x, II.y, II.image_shallow_peak); shading flat; cmocean('grey');
             set(gca, 'YDir', 'normal', 'XDir', 'reverse');
             axis equal;
@@ -164,7 +164,7 @@ if diagnostic
             ylabel('z [m]');
             title('Detected peaks')
             % Plot the deep peak fitting image
-            diag_sp(2) = subaxis(2, 2, 2);
+            diag_sp(2) = nexttile(2);
             imagesc(II.x, II.y, II.image_deep_peak); shading flat; cmocean('grey');
             set(gca, 'YDir', 'normal', 'XDir', 'reverse');
             %axis equal;

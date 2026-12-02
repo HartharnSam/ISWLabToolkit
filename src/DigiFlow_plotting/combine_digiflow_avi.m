@@ -123,7 +123,7 @@ vi = VideoWriter('Combined.mp4', 'MPEG-4');
 open(vi);
 for i = 1:length_combined
     if verLessThan('matlab', '8')
-        subaxis(1, 1, 1, 'Margin', 0);
+        axis('Position', [0 0 1 1]);
     
     for ii = 1:n_cameras
         xlim(-[max(max(x)) min(min(x))])
