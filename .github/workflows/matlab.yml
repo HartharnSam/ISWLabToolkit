@@ -1,0 +1,21 @@
+name: Repository Checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  documentation: 
+    runs-on: ubuntu-latest
+    
+    steps: 
+      - uses: actions/checkout@v7
+      
+      - uses: lycheeverse/lychee-action@v2
+        with: 
+            args: > 
+                './**/*.md'
+                --exclude github.com/HartharnSam/DigiFlow-Installation
+                --exclude https://
