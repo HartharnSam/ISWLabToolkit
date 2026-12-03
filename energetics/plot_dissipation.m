@@ -61,7 +61,7 @@ if ~isempty(positioning.direct_unwindowed)
     imagesc(e_dir.x, e_dir.y, log10(e_dir.e_image)); shading flat; cmocean('amp');
     set(ax_pos, 'YDir', 'normal', 'XDir', 'reverse');
     axis equal;
-    caxis(diss_lim);
+    clim(diss_lim);
     xlim(x_lim); ylim(y_lim);
     xlabel('x [m]');
     ylabel('z [m]');
@@ -89,7 +89,7 @@ if ~isempty(positioning.direct_windowed)
     %imagesc(grd.x, grd.y, log10(e_dir_plot));
     set(s(ax_pos), 'YDir', 'normal', 'XDir', 'reverse');
     axis equal;
-    caxis(diss_lim);
+    clim(diss_lim);
     cmocean('amp');
     xlim(x_lim); ylim(y_lim);
     xlabel('x [m]'); ylabel('z [m]');
@@ -113,14 +113,14 @@ end
 if ~isempty(positioning.spectral)
     ax_pos = positioning.spectral;
     s(ax_pos) = subaxis(n_rows, n_columns, ax_pos);
-    spec_plot = grd.1d_Nasmyth;
+    spec_plot = e_spec.e1d_Nasmyth;
     
     % pcolor(linspace(x_range(1),x_range(2),n),linspace(y_range(2),y_range(1),m),log10(e_grad_im(end:-1:1,:)))
     contourf(e_spec.x,e_spec.y,log10(spec_plot),diss_lim(1):.1:diss_lim(2), 'LineStyle','none');
     set(s(ax_pos), 'YDir', 'normal', 'XDir', 'reverse'); axis equal;
     shading flat;
     colorbar;
-    caxis(diss_lim);
+    clim(diss_lim);
     cmocean('amp')
     axis equal;
     xlim(x_lim); ylim(y_lim);
@@ -176,7 +176,7 @@ if ~isempty(positioning.piv)
     piv_file = settings.piv_file;
     plot_dfi(fullfile(piv_dir, piv_file), 'piv',  ArgsIn, [], s(ax_pos))
     colormap(s(ax_pos), newbluewhitered)
-    caxis(s(ax_pos), [-10 10])
+    clim(s(ax_pos), [-10 10])
     axis equal;
     xlim(x_lim); ylim(y_lim);
     xlabel('x [m]');

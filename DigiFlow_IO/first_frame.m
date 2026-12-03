@@ -24,7 +24,7 @@ outputs = zeros(1,nfiles);
 for ii = 1:nfiles
     filename = files(ii).name;
     dot_num = split(filename, {'.', '_'});
-    ext_num = str2num(dot_num{2});
+    ext_num = str2num(dot_num{numel(dot_num)-1});
     if isempty(ext_num)
         outputs(ii) = NaN;
     else
