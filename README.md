@@ -40,5 +40,9 @@ Things I found useful in this code writing:
 Versioning Tool for GitHub is provided using the following [guide](https://travishorn.com/semantic-versioning-with-git-tags-1ef2d4aeede6)
 
 
+## Citing the Toolkit
+If this toolkit contributes to published work, please cite the
+repository using the metadata provided in `CITATION.cff`.
+
 ![REPOSITORY Checks](https://github.com/HartharnSam/ISWLabToolkit/actions/workflows/matlab.yml/badge.svg)
 
