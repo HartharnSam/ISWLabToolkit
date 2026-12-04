@@ -73,10 +73,10 @@ for jj = 1:n_columns
 end
 
 for jj = 1:n_columns
-    cd(ColumnProperties{jj}.DirectoryName);
     %% Load in grids
     switch extractBefore(lower(ColumnProperties{jj}.Type), 4) %% Get grids for either model or lab
         case 'mod'
+            cd(ColumnProperties{jj}.DirectoryName);
             % Load grids and params here
             % Identify which field to plot
 
@@ -89,31 +89,31 @@ for jj = 1:n_columns
             % set up
 
             % Set the filename structure if not set in ColumnProperties{jj}
-            if isfield(ColumnProperties{jj}, "wildcrd")
-                wildcrd = ColumnProperties{jj}.wildcrd;
+            if isfield(ColumnProperties{jj}, "wildcard")
+                wildcard = ColumnProperties{jj}.wildcard;
             else
-                wildcrd = "###";
+                wildcard = "###";
             end
-            sprintf_fmt = strrep('%0#d', '#', string(strlength(wildcrd)));
+            sprintf_fmt = strrep('%0#d', '#', string(strlength(wildcard)));
 
             if isfield(ColumnProperties{jj}, "FNameBase")
                 fname_base = ColumnProperties{jj}.FNameBase;
             else
                 if isfield(ColumnProperties{jj}, 'Field') && strcmpi(ColumnProperties{jj}.Field, 'image')
-                    fname_base = "output_"+wildcrd+".dfi";
+                    fname_base = "output_"+wildcard+".dfi";
                 else
-                    fname_base = "piv_"+wildcrd+".dfi";
+                    fname_base = "piv_"+wildcard+".dfi";
                 end
             end
             % Check how many directories and
-            if iscell(ColumnProperties{jj}.DirectoryName)
+            if iscell(ColumnProperties{jj}.DirectoryName) || ~isStringScalar(ColumnProperties{jj}.DirectoryName)
                 n_dirs = numel(ColumnProperties{jj}.DirectoryName);
-                error("Not currently configured for multiple cameras")
-                %              [x, z] = get_combined_grid(dirs, fname_base, wildcrd);
+                %error("Not currently configured for multiple cameras")
+                [x, z] = get_combined_grid(ColumnProperties{jj}.DirectoryName, fname_base, wildcard, sprintf_fmt);
             else
                 n_dirs = 1;
                 fname = fullfile(ColumnProperties{jj}.DirectoryName, fname_base);
-                fnm_ii = strrep(fname, wildcrd, sprintf(sprintf_fmt, first_frame(fname_base, wildcrd))); % Fix this 04d thing to match wildcard length
+                fnm_ii = strrep(fname, wildcard, sprintf(sprintf_fmt, first_frame(fname_base, wildcard))); % Fix this 04d thing to match wildcard length
                 im = dfiread(fnm_ii); % read .dfi file
                 [~, ~, ~, ~, ~, ~, ~, ~, ~, ~, x, z]  = dfi_grid_read(im);
             end
@@ -165,19 +165,20 @@ for jj = 1:n_columns
 
             case 'lab'
                 if n_dirs == 1
-                    fnm_ii = strrep(fname, wildcrd, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii)));
+                    cd(ColumnProperties{jj}.DirectoryName);
+                    fnm_ii = strrep(fname, wildcard, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii)));
                     im = dfiread(fnm_ii); % read .dfi file
                     data = im.cdata(:, :, field_ii);
                     data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
                 else
-                    data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcrd, X, Z, ColumnProperties{jj}.Times(ii));
+                    data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcard, x, z, ColumnProperties{jj}.Times(ii),sprintf_fmt);
                 end
 
                 %TODO: Consider adding KE etc functionality
 
                 if isfield(ColumnProperties{jj}, "FGType")
                     if strcmpi(ColumnProperties{jj}.FGType, "quiver")
-                        fnm_ii = strrep(fname{kk}, wildcrd, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
+                        fnm_ii = strrep(fname{kk}, wildcard, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
                         im = dfiread(fnm_ii); % read .dfi file
                         data_FG = im.cdata(:, :, 1)+(1i.*im.cdata(:, :, 2));
                     else
