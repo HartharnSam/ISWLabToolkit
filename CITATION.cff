@@ -11,6 +11,11 @@ authors:
     email: sam.hartharn-evans@newcastle.ac.uk
     affiliation: Newcastle University
     orcid: 'https://orcid.org/0000-0003-4643-8932'
+identifiers:
+  - type: doi
+    value: 10.25405/ncl.35222530
+    description: Figshare DOI for the work
+repository-code: 'https://github.com/HartharnSam/ISWLabToolkit'
 abstract: >-
   This is a toolkit/collection of scripts, functions, bits
   of files that help to make the lab work go smoothly in the
