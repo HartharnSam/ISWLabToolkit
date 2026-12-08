@@ -1,32 +1,40 @@
-function field_all = get_combined_im(dirs, fname_base, wildcard, X_all, Z_all, time, sprintf_fmt, index)
-% GET_COMBINED_IM - combines the given camera files into a single data frame
-% Will only work if dirs is multiple directories
-% Works by interpolation of each frame onto the shared grid provided by X_all, Z_all
+function fieldAll = get_combined_im(dirs, fnameBase, wildCard, repFmt, iiOutput, index, xAll, zAll, intensityRatio)
+% GET_COMBINED_IM - combines the given camera files into a single data
+% frame. Works by interpolation of each frame onto the shared grid provided
+% by xAll, zAll
+%
+% INPUTS:
+%   dirs: Cell array of directories with camera files. Must be longer than
+%   one, apply pre-logic to call this function
+%   fnameBase: Base filename, e.g. "piv_####.dfi"
+%   wildCard: Number replacement wildcard, e.g. "####"
+%   repFmt: Replacement format, e.g. "%04d"
+%   iiOutput: file number
+%   index: index for the field(s) to be read, e.g. 1 or [1 2 3];
+%   xAll, zAll: Combined grids for X and Z, from get_combined_grid
+%
 % SEE ALSO: get_combined_grid
 
-xs = []; zs = []; 
+xs = []; zs = [];
 for kk = 1:length(dirs)
-    fname = fullfile(dirs{kk}, fname_base);
-    fnm_ii = strrep(fname, wildcard, sprintf(sprintf_fmt, time));
+    fname = fullfile(dirs{kk}, fnameBase);
+    fnm_ii = strrep(fname, wildCard, sprintf(repFmt, iiOutput));
     im = dfiread(fnm_ii); % read .dfi file
     if kk == 1
         data = cell(1,length(index));
     end
-    [~, ~, ~, ~, ~, ~, ~, ~, ~, ~, X, Z] = dfi_grid_read(im);
-    xs = [xs; X(:)]; zs = [zs; Z(:)]; 
-    for i = 1:length(index)
-        tmpdata = im.cdata(:,:, index(i));
-        data{i} = [data{i}; tmpdata(:)];
+    [~, ~, ~, ~, ~, ~, ~, ~, ~, ~, x, z] = dfi_grid_read(im);
+    xs = [xs; x(:)]; zs = [zs; z(:)]; %#ok<AGROW>
+    for ii = 1:length(index)
+        tmpData = im.cdata(:,:, index(ii)).*intensityRatio(kk);
+        data{ii} = [data{ii}; tmpData(:)];
+        
     end
 end
 
-field_all = nan(size(X_all, 1), size(X_all, 2), length(index));
-for i = 1:length(index)
-    %F = scatteredInterpolant(xs, zs, data{i});
-    %F.Method = 'natural';
-    %F.ExtrapolationMethod = 'none';
-    %field_all(:, :, i) = F(X_all, Z_all);
-field_all(:, :, i) = griddata(xs, zs, data{i}, X_all, Z_all, "natural");
+fieldAll = nan(size(xAll, 1), size(xAll, 2), length(index));
+for ii = 1:length(index)
+    fieldAll(:, :, ii) = griddata(xs, zs, data{ii}, xAll, zAll, "natural"); %#ok<GRIDD>
 end
 
 
