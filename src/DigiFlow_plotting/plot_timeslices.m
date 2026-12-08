@@ -171,18 +171,27 @@ for jj = 1:n_columns
                     data = im.cdata(:, :, field_ii);
                     data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
                 else
-                    data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcard, x, z, ColumnProperties{jj}.Times(ii),sprintf_fmt);
+                    data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcard, x, z, ColumnProperties{jj}.Times(ii),sprintf_fmt, field_ii);
                 end
 
                 %TODO: Consider adding KE etc functionality
 
                 if isfield(ColumnProperties{jj}, "FGType")
                     if strcmpi(ColumnProperties{jj}.FGType, "quiver")
-                        fnm_ii = strrep(fname{kk}, wildcard, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
-                        im = dfiread(fnm_ii); % read .dfi file
-                        data_FG = im.cdata(:, :, 1)+(1i.*im.cdata(:, :, 2));
+                        if n_dirs == 1
+                            fnm_ii = strrep(fname{kk}, wildcard, sprintf(sprintf_fmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
+                            im = dfiread(fnm_ii); % read .dfi file
+                            data_FG = im.cdata(:, :, 1)+(1i.*im.cdata(:, :, 2));                   
+                        else
+                            tmp_data = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcard, x, z, ColumnProperties{jj}.Times(ii),sprintf_fmt, [1 2]);
+                            data_FG = tmp_data(:, :, 1)+(1i.*tmp_data(:, :, 2));
+                        end
                     else
-                        data_FG = im.cdata(:, :, 3); % NOTE limited functionality here
+                        if n_dirs == 1
+                            data_FG = im.cdata(:, :, 3); % NOTE limited functionality here
+                        else
+                            data_FG = get_combined_im(ColumnProperties{jj}.DirectoryName, fname_base, wildcard, x, z, ColumnProperties{jj}.Times(ii),sprintf_fmt, 3);
+                        end
                     end
                 end
 
