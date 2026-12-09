@@ -202,7 +202,7 @@ for jj = 1:n_columns
                 error('DATA TYPE NOT KNOWN');
         end
 
-        %PLOTTING BITS HERE
+        %% PLOTTING BITS HERE
         pcolor(ax_handles{jj}(ii), x, z, data); shading(ax_handles{jj}(ii),'flat')
         axes(ax_handles{jj}(ii));
 
@@ -220,15 +220,14 @@ for jj = 1:n_columns
         if isfield(ColumnProperties{jj}, "FGType")
             hold(ax_handles{jj}(ii), 'on');
             if strcmpi(ColumnProperties{jj}.FGType, "quiver")
-                quiver(ax_handles{jj}(ii), x, z, real(data_FG), imag(data_FG));
-                % TODO: make the quiver actually functional, add quiver
-                % reference size
-                q_scale = 1; dn = 8;
-                u = data_FG(1:dn:size(x, 1), 1:dn:size(z, 1));
-
+                q_scale = 1; dn = 32;
+                
+                vekplot2(x(1:dn:size(x, 1), 1:dn:size(x, 2)), ...
+                    z(1:dn:size(z,1), 1:dn:size(z, 2)), ...
+                    real(data_FG(1:dn:size(z, 1), 1:dn:size(z, 2))), ...
+                    imag(data_FG(1:dn:size(z, 1), 1:dn:size(z, 2))), ...
+                    q_scale, 'k');
                 vekLeg('southwest', q_scale, .1, 'k');
-
-                vekplot2(x(1:dn:size(x, 1)), z(1:dn:size(z,1)), real(u), imag(u), q_scale, 'k')
 
             else
                 % Plot the rho_diff contours
