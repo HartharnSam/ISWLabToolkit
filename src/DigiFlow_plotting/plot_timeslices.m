@@ -102,7 +102,7 @@ for jj = 1:n_columns
             if isfield(ColumnProperties{jj}, "wildcard")
                 wildcard = ColumnProperties{jj}.wildcard;
             else
-                wildcard = "###";
+                wildcard = "####";
             end
             repFmt = strrep('%0#d', '#', string(strlength(wildcard)));
 
@@ -118,7 +118,6 @@ for jj = 1:n_columns
             % Check how many directories and
             if iscell(ColumnProperties{jj}.DirectoryName) || ~isStringScalar(ColumnProperties{jj}.DirectoryName)
                 n_dirs = numel(ColumnProperties{jj}.DirectoryName);
-                %error("Not currently configured for multiple cameras")
                 [x, z, intensityRatio] = get_combined_grid(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, field_ii);
             else
                 n_dirs = 1;
@@ -173,7 +172,7 @@ for jj = 1:n_columns
                     data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
                 else
                     if ~strcmpi(ColumnProperties{jj}.Field, "image")
-                        intensityRatio = (intensityRatio*0)+1;
+                        intensityRatio = ones(size(intensityRatio));
                     end
                     data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), field_ii, x, z, intensityRatio);
                 end
@@ -187,14 +186,14 @@ for jj = 1:n_columns
                             im = dfiread(fnm_ii); % read .dfi file
                             data_FG = im.cdata(:, :, 1)+(1i.*im.cdata(:, :, 2));                   
                         else
-                            tmp_data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), [1 2], x, z, 1+(0*intensityRatio));
+                            tmp_data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), [1 2], x, z, ones(size(intensityRatio)));
                             data_FG = tmp_data(:, :, 1)+(1i.*tmp_data(:, :, 2));
                         end
                     else
                         if n_dirs == 1
                             data_FG = im.cdata(:, :, 3); % NOTE limited functionality here
                         else
-                            data_FG = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), 3, x, z, 1+(0*intensityRatio));
+                            data_FG = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), 3, x, z, ones(size(intensityRatio)));
                         end
                     end
                 end

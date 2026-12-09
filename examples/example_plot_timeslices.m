@@ -22,9 +22,9 @@ clc; clearvars; close all;
 ColumnProperties{1}.DirectoryName = '../02_Raw_data/model_run_01';
 ColumnProperties{1}.Type = 'model';
 ColumnProperties{1}.Times = [20 40 60];     % output numbers to plot
-ColumnProperties{1}.Field = 'rho';
+ColumnProperties{1}.Field = 'vorty';
 ColumnProperties{1}.xlimits = [0 5];
-ColumnProperties{1}.FGType = 'vorty';       % overlay vorticity contours
+ColumnProperties{1}.FGType = 'rho';       % overlay vorticity contours
 ColumnProperties{1}.contourlevels = [-1 -0.5 0.5 1];
 
 %% Column 2: Lab (DigiFlow) PIV data, vertical velocity field
