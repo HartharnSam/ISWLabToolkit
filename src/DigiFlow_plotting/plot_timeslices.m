@@ -82,7 +82,7 @@ for jj = 1:n_columns
 
             var = ColumnProperties{jj}.Field;
             [x, z] = spinsgrid2d;
-            params = spins_params;
+            %params = spins_params;
 
         case 'lab'
             if isfield(ColumnProperties{jj}, "Index"); field_ii = ColumnProperties{jj}.Index;
@@ -180,6 +180,7 @@ for jj = 1:n_columns
 
                 if isfield(ColumnProperties{jj}, "FGType")
                     if strcmpi(ColumnProperties{jj}.FGType, "quiver")
+                        cmap_dict("image") = {@() singlecycle_doublebrightness};
                         if n_dirs == 1
                             fnm_ii = strrep(fname{kk}, wildcard, sprintf(repFmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
                             im = dfiread(fnm_ii); % read .dfi file
