@@ -169,14 +169,13 @@ for jj = 1:n_columns
                     fnm_ii = strrep(fname, wildcard, sprintf(repFmt, ColumnProperties{jj}.Times(ii)));
                     im = dfiread(fnm_ii); % read .dfi file
                     data = im.cdata(:, :, field_ii);
-                    data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
                 else
                     if ~strcmpi(ColumnProperties{jj}.Field, "image")
                         intensityRatio = ones(size(intensityRatio));
                     end
                     data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), field_ii, x, z, intensityRatio);
                 end
-
+                data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
                 %TODO: Consider adding KE etc functionality
 
                 if isfield(ColumnProperties{jj}, "FGType")
@@ -184,16 +183,18 @@ for jj = 1:n_columns
                         if n_dirs == 1
                             fnm_ii = strrep(fname{kk}, wildcard, sprintf(repFmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
                             im = dfiread(fnm_ii); % read .dfi file
-                            data_FG = im.cdata(:, :, 1)+(1i.*im.cdata(:, :, 2));                   
                         else
                             tmp_data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), [1 2], x, z, ones(size(intensityRatio)));
-                            data_FG = tmp_data(:, :, 1)+(1i.*tmp_data(:, :, 2));
                         end
+                        tmp_data = imgaussfilt(tmp_data, 15, 'FilterSize', [25 25]);
+                        data_FG = tmp_data(:, :, 1)+(1i.*tmp_data(:, :, 2));
+
                     else
                         if n_dirs == 1
                             data_FG = im.cdata(:, :, 3); % NOTE limited functionality here
                         else
                             data_FG = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), 3, x, z, ones(size(intensityRatio)));
+                            data_FG = imgaussfilt(data_FG, 15, 'FilterSize', [25 25]);
                         end
                     end
                 end
