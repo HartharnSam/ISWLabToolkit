@@ -16,9 +16,10 @@ function ax_handles = plot_timeslices(ColumnProperties, c_range, labelled_column
 % Outputs:
 %   ax - handles for axes created in ax{jj}(ii) format where jj is number
 %   of columns, ii number of times.
-% Other m-files required: cmocean, colormap_richardson, figure_print_format,
-% spinsgrid2d, spins_params, subplot_labels,
-% find_contour, spins_reader_new,  dfiread
+% Other m-files required: dfi_grid_read, dfiread, first_frame, 
+% get_combined_grid,  get_combined_im, vekLeg, vekplot2, 
+% colormap_richardson, singlecycle, contour_data, find_contour, 
+% figure_print_format, subplot_labels, ntitle, cmocean
 %
 % Subfunctions:
 % MAT-files required: none
@@ -229,7 +230,7 @@ for jj = 1:n_columns
                     real(data_FG(1:dn:size(z, 1), 1:dn:size(z, 2))), ...
                     imag(data_FG(1:dn:size(z, 1), 1:dn:size(z, 2))), ...
                     q_scale, 'k');
-                vekLeg('southwest', q_scale, .1, 'k');
+                %vekLeg('southwest', q_scale, .1, 'k');
 
             else
                 % Plot the rho_diff contours
