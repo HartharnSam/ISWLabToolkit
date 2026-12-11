@@ -1,4 +1,4 @@
-function ax_handles = plot_timeslices(ColumnProperties, c_range, labelled_columns, ylims)
+function ax_handles = plot_timeslices(ColumnProperties, labelled_columns, ylims)
 %PLOT_TIMESLICES - Plots panelled figure showing lab and/or numerics at chosen
 %times for comparisons/time evolutions.
 %
@@ -8,7 +8,6 @@ function ax_handles = plot_timeslices(ColumnProperties, c_range, labelled_column
 % Inputs:
 %    ColumnProperties - MATLAB Structure containing all the variables
 %    needed, for each column. See README and example scripts for setup
-%    c_range - Limits of the c axis
 %    labelled_columns - Numbers of columns to have a colourbar associated
 %                       with them
 %    ylims - Y axis limits
@@ -38,17 +37,16 @@ function ax_handles = plot_timeslices(ColumnProperties, c_range, labelled_column
 % Set up variables
 n_columns = length(ColumnProperties);
 n_times = length(ColumnProperties{1}.Times);
-if nargin < 4
+if nargin < 3
     ylims = [];
 end
-
 if nargin < 2
-    c_range = 6*[-1 1];
+    %c_range = 6*[-1 1];
     labelled_columns = n_columns;
 end
 
 tlo = tiledlayout(1, n_columns,'TileSpacing','compact', ...
-    'Padding','compact');
+    'Padding','tight');
 figure_print_format(gcf);
 
 orig_dir = pwd;
@@ -62,7 +60,9 @@ cmap_dict = dictionary(Fields, cmaps);
 
 % Set up holding object for graphics objects
 tlo_1 = gobjects(1, length(ColumnProperties));
+ax_handles = cell(1, n_columns);
 for jj = 1:n_columns
+    assert(length(ColumnProperties{jj}) == n_times, "Number of times in each column should match")
     ax_handles{jj} = gobjects(1, length(ColumnProperties{jj}.Times));
     tlo_1(jj) = tiledlayout(tlo, n_times, 1,'TileSpacing','tight', ...
         'Padding','tight');
@@ -176,14 +176,16 @@ for jj = 1:n_columns
                     end
                     data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), field_ii, x, z, intensityRatio);
                 end
-                data = imgaussfilt(data, 15, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
+                if isfield(ColumnProperties{jj}, "FilterStrength")
+                    data = imgaussfilt(data, ColumnProperties{jj}.FilterStrength, 'FilterSize', [25 25]); % filter to smooth image (and thus the detected edges)
+                end
                 %TODO: Consider adding KE etc functionality
 
                 if isfield(ColumnProperties{jj}, "FGType")
                     if strcmpi(ColumnProperties{jj}.FGType, "quiver")
                         cmap_dict("image") = {@() singlecycle_doublebrightness};
                         if n_dirs == 1
-                            fnm_ii = strrep(fname{kk}, wildcard, sprintf(repFmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
+                            fnm_ii = strrep(fname, wildcard, sprintf(repFmt,ColumnProperties{jj}.Times(ii))); % TODO: Set fname independently, sort kk part
                             im = dfiread(fnm_ii); % read .dfi file
                         else
                             tmp_data = get_combined_im(ColumnProperties{jj}.DirectoryName, fnameBase, wildcard, repFmt, ColumnProperties{jj}.Times(ii), [1 2], x, z, ones(size(intensityRatio)));
@@ -209,7 +211,7 @@ for jj = 1:n_columns
         pcolor(ax_handles{jj}(ii), x, z, data); shading(ax_handles{jj}(ii),'flat')
         axes(ax_handles{jj}(ii));
 
-        clim(ax_handles{jj}(ii), c_range);
+        clim(ax_handles{jj}(ii), ColumnProperties{jj}.c_range);
         try
             clrmap = cmap_dict(ColumnProperties{jj}.Field);
             clrmap = clrmap{1};

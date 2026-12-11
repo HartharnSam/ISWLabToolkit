@@ -1,10 +1,11 @@
 # plot_timeslices
 
-Plots a panelled figure comparing lab (DigiFlow `.dfi`) and/or SPINS model output
-across one or more time points, with one tiled column per data source.
+Create a multi-column, multi-time-panel figure comparing laboratory DigiFlow data and/or SPINS model output. Each column represents one dataset or field; each row represents a selected output time or frame. The function returns axes handles so you can customise the finished figure.
+
+## Syntax 
 
 ```matlab
-ax = plot_timeslices(ColumnProperties, c_range, labelled_columns, ylims)
+ax = plot_timeslices(ColumnProperties, labelled_columns, ylims)
 ```
 
 ## Inputs
@@ -12,27 +13,48 @@ ax = plot_timeslices(ColumnProperties, c_range, labelled_columns, ylims)
 | Argument | Required | Description |
 |---|---|---|
 | `ColumnProperties` | yes | Cell array, one struct per column. See schema below. |
-| `c_range` | no (default `6*[-1 1]`) | 2-element colour axis limits, applied to every panel. |
 | `labelled_columns` | no (default: last column only) | Indices of columns that get a colourbar. |
 | `ylims` | no (default: `'tight'` per axis) | 2-element y-axis limits applied to every panel. |
 
-## `ColumnProperties{jj}` schema
+## `ColumnProperties` schema
 
-Each cell is a struct describing one column of the figure:
+Each element `ColumnProperties{j}` describes a column. All columns must specify the same **number** of entries in `Times`, since the layout is sized using the first column.
 
-| Field | Used when | Description |
-|---|---|---|
-| `DirectoryName` | always | Folder to `cd` into for this column (cell array of folders, for `'lab'`). |
-| `Type` | always | One of `'model'`, `'model_diff'`, `'lab'`. |
-| `Times` | always | Vector of output numbers / frame numbers to plot for this column. **Must be the same length for every column** — `n_times` is taken from column 1 and reused for all columns. |
+### Required fields
+
+| Field | Description |
+|---|---|
+| `DirectoryName` | Source directory for model data or one/more laboratory data directories. For multiple lab cameras, use a cell array of directory names |
+| `Type` | One of `'model'`, `'model_diff'`, `'lab'`. |
+| `Times` | Vector of output numbers / frame numbers to plot for this column. **Must be the same length for every column** — `n_times` is taken from column 1 and reused for all columns. |
 | `Field` | always | Which field to plot. Options include `'rho'`, `'u'`, `'vorty'`, `'image'`. |
-| `xlimits` | always | 2-element x-axis limits for this column. |
-| `FGType` | optional | Foreground overlay: `'quiver'` (not yet functional, see review) or a field name to contour over the top. |
-| `contourlevels` | if `FGType` set and not `'quiver'` | Vector of contour levels to draw. |
-| `ReferenceDirectory`, `RefTimes` | `Type == 'model_diff'` only | Baseline directory/times to difference against. |
-| `FieldLabel` | optional, only if Field not configured | Label for colorbar of the field. |
-| `FNameBase` and `wildcrd` | optional, only used for `Type == lab` | Base filename and wildcard for lab images. Defaults to output_####.dfi (images) or piv_####.dfi for everything else. |
-    
+| `c_range` | Two-element colour-axis limits `[minimum maximum]` for this column |
+| `xlimits` | Two-element x-axis limits for this column. |
+
+### Conditional/optional fields
+| Field | When used | Description |
+| --- | --- | --- |
+| `ReferenceDirectory` | `model_diff` | Directory containing reference SPINS output. |
+| `RefTimes` | `model_diff` | Reference output identifiers corresponding to `Times`. |
+| `Index` | `lab` | Channel index in the `.dfi` data; overrides automatic selection based on `Field`. |
+| `wildcard` | `lab` | Frame-number placeholder in file names, default `'####'`. |
+| `FNameBase` | `lab` | File naming pattern, default `output_####.dfi` for `image` and `piv_####.dfi` otherwise (using the configured wildcard). |
+| `FGType` | Optional | Foreground field to draw as contours, or `'quiver'` for vector arrows. See limitations below. |
+| `contourlevels` | With contour `FGType` | Vector of contour values. |
+| `FieldLabel` | Unrecognised `Field` | Custom colourbar label when the field has no predefined label. |
+| `FilterStrength` | `lab` | Sets strength for a Gaussian filter. |
+
+	
+### Field selection
+
+Predefined colour maps and labels exist for:
+
+`rho`, `rho_prime`, `u`, `v`, `w`, `vorty`, `image`, `ri`, `diss`, `KE`.
+
+Not all fields are automatically available for every data source. In particular, for `lab` data the automatic channel mapping is currently `image` → 1, `u` → 1, `w` → 2, and `vorty` → 3. For other laboratory fields, provide an explicit `Index` and, if needed, `FieldLabel`.
+
+For `model_diff`, the function subtracts the reference field from the main model field at each corresponding output time. Its colourbar label is prefixed with a delta symbol.
+
 ## Output
 
     
@@ -42,10 +64,7 @@ Each cell is a struct describing one column of the figure:
    
 ## Dependencies
 
-`newbluewhitered`, `cmocean`, `figure_print_format`, `spinsgrid2d`,
-        `spins_params`, `subplot_labels`, `find_contour`, `get_spins_data`
-        plus SPINSmatlab and DigiFlow readers
-        (`get_spins_data`, `dfiread`, `dfi_grid_read`) on the MATLAB path.
+`dfiread`, `dfi_grid_read`, `first_frame`, `get_combined_grid`, `get_combined_im`, `spinsgrid2d`, `get_spins_data`, `find_contour`, `vekplot2`, `figure_print_format`, `subplot_labels`, `ntitle`, `cmocean`, `singlecycle`, and `colormap_richardson`. Gaussian filtering uses `imgaussfilt` (Image Processing Toolbox).
 
 ## Known issues (open)
 
