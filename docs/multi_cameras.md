@@ -15,7 +15,7 @@ Fundamentally the code works in three parts, of which only parts 1 and 3 are req
 3) For each frame, the data is collated into sample points, and is re-sampled (using `griddata`) back onto the new regular grid. This is carried out in `get_combined_im` at each iteration.
 
 ## Workflow
-1) Capture cameras across multiple PCs. Two cameras can be operated from the same PC if the [`two_cameras.dfc`](../src/twocameras.dfc) code is used (see separate readme for this setup). Original files first are stored as original.dfm with the original frame size, but with all cameras cut in time to the first frame at the first sliver of light for synchronisation. 
+1) Capture cameras across multiple PCs. Two cameras can be operated from the same PC if the [`two_cameras.dfc`](../src/Cameras/twocameras.dfc) code is used (see separate readme for this setup). Original files first are stored as original.dfm with the original frame size, but with all cameras cut in time to the first frame at the first sliver of light for synchronisation. 
 2) After capture, [TODO: first cut details, and making the PIV]. 
 3) Process the data using PIV, output as piv_####.dfi files with u and w as the first two fields, and the raw image output as the third field. This optimises the storage requirements and avoids the need to use transform_to_wcs, which is an alternative option for presenting only image data. Vorticity data can be recalculated from u/w as needed. Ensure the 0 point is consistent between cameras.
 4) Transfer (e.g. using [`copy_cam_files.m`](../src/labutilities/copycamfiles.m)) to OneDrive the piv_####.dfi files in a folder YYYYMMDD/CamA, YYYYMMDD/CamB etc. 
